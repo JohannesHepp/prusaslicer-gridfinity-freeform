@@ -1,7 +1,7 @@
 -- Turn part descriptors into one PrusaSlicer object. The only file that calls the plugin api.
 local M = {}
 
-function M.emit(api, volume_type, parts, rot_sign)
+function M.emit(api, volume_type, parts, rot_sign, name)
     assert(#parts > 0, "no parts to emit")
     local main = parts[1]
     assert(main.role == "solid" and (main.rot or 0) == 0, "the first part must be an unrotated solid")
@@ -32,7 +32,9 @@ function M.emit(api, volume_type, parts, rot_sign)
         if p.role == "negative" then v.type = volume_type.Negative end
         volumes[#volumes + 1] = v
     end
-    return api.project:add_object{mesh = main_mesh, other_volumes = volumes}
+    local def = {mesh = main_mesh, other_volumes = volumes}
+    if type(name) == "string" and name ~= "" then def.name = name end
+    return api.project:add_object(def)
 end
 
 return M

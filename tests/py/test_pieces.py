@@ -103,18 +103,6 @@ class PiecesTest(unittest.TestCase):
         self.assertAlmostEqual(lo[0], -4.0)
         self.assertAlmostEqual(hi[2], 1.5)
 
-    def test_fill_side(self):
-        t = 1.5
-        m = pieces.fill_side(t)
-        self.assertSolid(m)
-        lo, hi = m.bounds()
-        self.assertAlmostEqual(lo[0], -0.2)
-        self.assertAlmostEqual(hi[0], 0.2)
-        self.assertAlmostEqual(lo[2], t - 0.05)
-        self.assertAlmostEqual(hi[2], 4.75 + t)
-        self.assertAlmostEqual(hi[1], 3.65 + 0.3)
-        self.assertAlmostEqual(m.signed_volume(), abs(signed_area(pieces.fill_side_profile(t))) * 0.4, places=6)
-
     def test_tube(self):
         m = pieces.tube(1.5, 7.0)
         self.assertSolid(m)

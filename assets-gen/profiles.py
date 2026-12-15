@@ -17,9 +17,6 @@ LIP_STD = [(0.0, -1.8), (0.0, 4.4), (1.9, 2.5), (1.9, 0.7), (2.6, 0.0), (0.8, -1
 RUNS = (42.0, 32.0, 16.0, 8.0, 4.0, 2.0)   # straight-run piece lengths
 TUBE_HEIGHTS = (7.0, 2.25)
 CORNER_MAX_INSET = 3.7    # corner pieces stop just short of the arc centre; centre cubes cover the rest
-FILL_HALF = 0.2           # pocket-fill sides are 0.4 mm thick
-FILL_GROW = 0.05          # fills overlap the shell slightly so they fuse
-FILL_REACH = 0.3          # fill sides reach this far past the pocket's deepest inset
 TRIM_SIZE = BIN_R + 1.0   # corner trim reaches 1 mm beyond the outline
 TRIM_HEIGHT = 2.5
 

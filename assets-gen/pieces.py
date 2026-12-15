@@ -103,21 +103,7 @@ def trim_corner():
     return _corner_block(P.TRIM_SIZE, P.TRIM_HEIGHT)
 
 
-# --- pocket fills, walls, lip --------------------------------------------------------------------
-
-def fill_side_profile(t):
-    """One side of a pocket cross-section (inset, z), grown by FILL_GROW so it fuses with the shell."""
-    up = list(reversed(pocket_profile(t)))      # bottom -> rim
-    g = P.FILL_GROW
-    wall = [(inset - g, z) for inset, z in up]
-    wall[0] = (wall[0][0], wall[0][1] - g)
-    reach = up[0][0] + P.FILL_REACH
-    return wall + [(reach, up[-1][1]), (reach, wall[0][1])]
-
-
-def fill_side(t):
-    return sweep(line_path(-P.FILL_HALF, P.FILL_HALF), fill_side_profile(t))
-
+# --- walls, lip --------------------------------------------------------------------
 
 def tube(t, h):
     return sweep(_corner_path(), [(0.0, 0.0), (t, 0.0), (t, h), (0.0, h)])

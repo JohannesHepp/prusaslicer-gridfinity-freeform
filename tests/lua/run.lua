@@ -3,7 +3,6 @@ package.path = "plugin/de.johanneshepp.ultimate-gridfinity/?.lua;tests/lua/?.lua
 local T = require("t")
 local suites = {
     "test_tile",
-    "test_dividers",
     "test_validate",
     "test_layout_box",
     "test_emit",

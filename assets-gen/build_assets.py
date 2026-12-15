@@ -19,7 +19,6 @@ def build_all():
         for length in P.RUNS:
             yield f"shell_t{ts}_run{length:g}.stl", pieces.shell_run(t, length)
         yield f"frame_corner_t{ts}.stl", pieces.frame_corner(t)
-        yield f"fill_side_t{ts}.stl", pieces.fill_side(t)
         for h in P.TUBE_HEIGHTS:
             yield f"tube_t{ts}_h{h:g}.stl", pieces.tube(t, h)
     for length in P.RUNS:

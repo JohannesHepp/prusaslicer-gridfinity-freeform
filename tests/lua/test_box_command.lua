@@ -23,7 +23,11 @@ T.test("box command: dialog thickness list matches the spec", function()
             T.eq(p.default, "1.5")
         end
     end
-    T.eq(env.info.params[1].name, "grid_size"); T.eq(env.info.params[1].default, 42.0)
+    T.eq(env.info.params[1].name, "name")
+    T.eq(env.info.params[2].name, "grid_size"); T.eq(env.info.params[2].default, 42.0)
+    for _, p in ipairs(env.info.params) do
+        T.truthy(p.name ~= "magnets" and p.name ~= "dividers_x", "removed param still present: " .. p.name)
+    end
 end)
 
 T.test("box command: defaults produce one object", function()
@@ -32,6 +36,7 @@ T.test("box command: defaults produce one object", function()
     env.execute(defaults(env.info))
     T.truthy(log.added, "add_object not called")
     T.truthy(#log.added.other_volumes > 10, "expected many volumes")
+    T.eq(log.added.name, "Gridfinity bin")
 end)
 
 T.test("box command: invalid settings raise before touching the project", function()
