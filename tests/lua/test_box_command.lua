@@ -15,14 +15,15 @@ local function defaults(info)
     return o
 end
 
-T.test("box command: dialog thickness list matches the spec", function()
+T.test("box command: dialog has no combobox params", function()
     local env = load_command(fake.new())
+    local by = {}
     for _, p in ipairs(env.info.params) do
-        if p.name == "wall" then
-            T.eq(table.concat(p.allowed_values, ","), table.concat(S.THICKNESSES, ","))
-            T.eq(p.default, "1.5")
-        end
+        T.truthy(p.type ~= "combobox", "combobox param: " .. p.name)
+        by[p.name] = p
     end
+    T.eq(by.hollow.type, "bool"); T.eq(by.lip.type, "bool")
+    T.eq(by.wall.type, "float"); T.eq(by.wall.default, 1.5)
     T.eq(env.info.params[1].name, "name")
     T.eq(env.info.params[2].name, "grid_size"); T.eq(env.info.params[2].default, 42.0)
     for _, p in ipairs(env.info.params) do

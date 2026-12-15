@@ -11,13 +11,9 @@ info = {
         {name = "x_units", label = "Width (grid units)", type = "int", default = 2},
         {name = "y_units", label = "Depth (grid units)", type = "int", default = 2},
         {name = "height", label = "Height (mm, total)", type = "float", default = 25.4},
-        {name = "bottom", label = "Bottom type", type = "combobox", default = "Solid",
-         allowed_values = {"Solid", "Hollow"}},
-        {name = "wall", label = "Outer wall / hollow shell thickness (mm)", type = "combobox", default = "1.5",
-         allowed_values = {"0.8", "0.9", "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9",
-                           "2.0"}},
-        {name = "lip", label = "Lip style", type = "combobox", default = "Standard",
-         allowed_values = {"Standard", "None"}},
+        {name = "hollow", label = "Hollow bottom (saves material)", type = "bool", default = false},
+        {name = "wall", label = "Wall thickness (mm, 0.8–2.0, 0.1 steps)", type = "float", default = 1.5},
+        {name = "lip", label = "Stacking lip", type = "bool", default = true},
     },
 }
 

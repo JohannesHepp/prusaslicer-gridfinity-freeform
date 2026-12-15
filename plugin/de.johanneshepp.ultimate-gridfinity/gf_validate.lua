@@ -17,14 +17,6 @@ local function whole(v, lo, hi, label, errors)
     return math.tointeger(v)
 end
 
-local function choice(v, allowed, label, errors)
-    for _, a in ipairs(allowed) do
-        if v == a then return v end
-    end
-    add(errors, "%s must be one of: %s", label, table.concat(allowed, ", "))
-    return nil
-end
-
 function M.box(opts)
     local S = require("gf_spec")
     local e, cfg = {}, {}
@@ -41,7 +33,8 @@ function M.box(opts)
     cfg.x = whole(opts.x_units, 1, 10, "Width", e)
     cfg.y = whole(opts.y_units, 1, 10, "Depth", e)
     local h = opts.height
-    local lip_std = opts.lip == "Standard"
+    local lip_std = opts.lip == true
+    if type(opts.lip) ~= "boolean" then add(e, "Stacking lip must be true or false") end
     local min_h = lip_std and (S.SOLID_FLOOR_TOP + S.LIP_H) or S.SOLID_FLOOR_TOP
     if type(h) ~= "number" or h ~= h then
         add(e, "Height must be a number")
@@ -49,16 +42,31 @@ function M.box(opts)
         add(e, "Height must be at most %d mm", S.HEIGHT_MAX)
     elseif h < min_h - 1e-9 then
         if lip_std then
-            add(e, "Height must be at least %.1f mm with a Standard lip", min_h)
+            add(e, "Height must be at least %.1f mm with a stacking lip", min_h)
         else
             add(e, "Height must be at least %.1f mm", min_h)
         end
     end
     cfg.height = h
-    cfg.bottom = choice(opts.bottom, {"Solid", "Hollow"}, "Bottom type", e)
-    cfg.hollow = cfg.bottom == "Hollow"
-    cfg.t = choice(opts.wall, S.THICKNESSES, "Outer wall thickness", e) and tonumber(opts.wall)
-    cfg.lip = choice(opts.lip, {"Standard", "None"}, "Lip style", e)
+    if type(opts.hollow) ~= "boolean" then add(e, "Hollow bottom must be true or false") end
+    cfg.hollow = opts.hollow == true
+    local w = opts.wall
+    if type(w) ~= "number" or w ~= w or w < 0.8 - 1e-6 or w > 2.0 + 1e-6 then
+        add(e, "Wall thickness must be from 0.8 to 2.0 mm")
+    else
+        local r = math.floor(w * 10 + 0.5) / 10
+        if math.abs(w - r) > 1e-6 then
+            add(e, "Wall thickness must be in 0.1 mm steps (e.g. 1.5)")
+        else
+            cfg.t = r
+            local found = false
+            for _, t in ipairs(S.THICKNESSES) do
+                if t == S.tstr(r) then found = true end
+            end
+            assert(found, "no asset for wall thickness " .. r)
+        end
+    end
+    cfg.lip = opts.lip and "Standard" or "None"
     return cfg, e
 end
 
