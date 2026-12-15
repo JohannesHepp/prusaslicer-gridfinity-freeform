@@ -6,14 +6,14 @@ S.CLEAR = 0.25            -- per side; cell outline = G - 0.5
 S.R = 3.75                -- outer corner radius
 S.FOOT_H = 4.75
 S.SOLID_FLOOR_TOP = 7.0
-S.UNIT_Z = 7.0
+S.HEIGHT_MAX = 300 -- largest total bin height in mm
 S.STANDARD_GRID = 42.0
 S.GRID_MIN = 20
 S.GRID_MAX = 100
 S.DEFAULT_NAME = "Gridfinity bin"
 S.RUNS = {42.0, 32.0, 16.0, 8.0, 4.0, 2.0}
 S.TUBE_HEIGHTS = {7.0, 2.25}
-S.LIP_H = 4.4 -- stacking lip height above 7*Z
+S.LIP_H = 4.4 -- stacking lip height above the wall top
 S.CORNER_MAX_INSET = 3.7  -- corner pieces stop here; centre cubes reach to it
 S.TRIM_Z = 4.7            -- hollow: frame trims start just below the frame
 S.STRIP_HALF = 0.5        -- hollow: half width of the ridge strips between cells

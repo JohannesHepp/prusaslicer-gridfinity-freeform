@@ -124,7 +124,10 @@ local function add_walls(add, S, tile, cfg, W, D, base, top)
     add{shape = "cube", size = {W - 2 * R, t, H}, at = {R, D - t, base}, role = "solid"}
     add{shape = "cube", size = {t, D - 2 * R, H}, at = {0, R, base}, role = "solid"}
     add{shape = "cube", size = {t, D - 2 * R, H}, at = {W - t, R, base}, role = "solid"}
-    local segs = assert(tile.cover(H, S.TUBE_HEIGHTS))
+    -- allow_underhang is safe here: it only triggers for solid bins (hollow walls are >= 2.25 mm by the
+    -- minimum height). The tube then starts below the wall base (z >= 4.75), inside the solid floor slab
+    -- beneath, which shares the same rounded outline, so the overhang fuses into it.
+    local segs = assert(tile.cover(H, S.TUBE_HEIGHTS, true))
     for _, c in ipairs(corners(S, 0, 0, W, D)) do
         for _, s in ipairs(segs) do
             add{shape = "stl", file = string.format("assets/tube_t%s_h%g.stl", S.tstr(t), s.len),
@@ -145,12 +148,12 @@ function M.build(cfg)
     local parts = {}
     local function add(p) parts[#parts + 1] = p end
     local W, D = S.outline(cfg.G, cfg.x), S.outline(cfg.G, cfg.y)
-    local top = S.UNIT_Z * cfg.z
+    local lip_base = cfg.lip == "Standard" and (cfg.height - S.LIP_H) or nil
+    local wall_top = lip_base or cfg.height
     add_cells(add, S, tile, cfg)
     local base = add_floor(add, S, cfg, W, D)
-    local wall_top = cfg.lip == "Standard" and top or top + S.LIP_H
     add_walls(add, S, tile, cfg, W, D, base, wall_top)
-    add_lip(add, S, tile, cfg, W, D, top)
+    if lip_base then add_lip(add, S, tile, cfg, W, D, lip_base) end
     return parts
 end
 

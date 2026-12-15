@@ -10,7 +10,7 @@ info = {
         {name = "grid_size", label = "Grid size (mm, X and Y; standard 42)", type = "float", default = 42.0},
         {name = "x_units", label = "Width (grid units)", type = "int", default = 2},
         {name = "y_units", label = "Depth (grid units)", type = "int", default = 2},
-        {name = "z_units", label = "Height (× 7 mm)", type = "int", default = 3},
+        {name = "height", label = "Height (mm, total)", type = "float", default = 25.4},
         {name = "bottom", label = "Bottom type", type = "combobox", default = "Solid",
          allowed_values = {"Solid", "Hollow"}},
         {name = "wall", label = "Outer wall / hollow shell thickness (mm)", type = "combobox", default = "1.5",

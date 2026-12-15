@@ -6,6 +6,7 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
 - **Any grid size**: the standard 42 mm or anything from 20 to 100 mm (e.g. 36 × 36).
 - **Hollow bottom**: the feet become a uniform shell (same thickness as the outer wall), saving a lot of filament.
 - Stacking lip.
+- Free total height in mm (minimum depends on the lip: 11.4 mm with a Standard lip, 7 mm with none).
 - A name for the generated object.
 
 ## Development

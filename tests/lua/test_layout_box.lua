@@ -2,7 +2,7 @@ local T = require("t")
 local L = require("gf_layout_box")
 
 local function cfg(over)
-    local c = {G = 42.0, x = 1, y = 1, z = 3, bottom = "Solid", hollow = false, t = 1.5, lip = "Standard"}
+    local c = {G = 42.0, x = 1, y = 1, height = 25.4, bottom = "Solid", hollow = false, t = 1.5, lip = "Standard"}
     for k, v in pairs(over or {}) do c[k] = v end
     return c
 end
@@ -27,7 +27,7 @@ T.test("layout: solid 1x1x3 on the standard grid", function()
     T.eq(count(parts, function(p) return p.role == "negative" end), 0)
 end)
 
-T.test("layout: solid walls start on the floor and reach 7*Z", function()
+T.test("layout: solid walls start on the floor and reach the lip base", function()
     for _, p in ipairs(L.build(cfg())) do
         if p.shape == "cube" and p.size[3] > 3 then
             T.near(p.at[3], 7.0); T.near(p.at[3] + p.size[3], 21.0)
@@ -65,7 +65,7 @@ T.test("layout: hollow 2x1x3 on the standard grid uses whole shell cells", funct
 end)
 
 T.test("layout: Z=1 solid bin has no wall parts", function()
-    local parts = L.build(cfg({z = 1}))
+    local parts = L.build(cfg({height = 11.4}))
     T.eq(count(parts, function(p) return p.file and p.file:find("tube_", 1, true) end), 0)
 end)
 
@@ -116,7 +116,7 @@ T.test("layout: lip None keeps full height with plain walls", function()
 end)
 
 T.test("layout: lip None on a Z=1 solid bin still gets walls", function()
-    local parts = L.build(cfg({lip = "None", z = 1}))
+    local parts = L.build(cfg({lip = "None", height = 11.4}))
     T.truthy(count(parts, with_file("tube_t1.5_h2.25.stl")) >= 1, "has 2.25 tubes")
     local n = 0
     for _, p in ipairs(parts) do
@@ -126,4 +126,35 @@ T.test("layout: lip None on a Z=1 solid bin still gets walls", function()
         end
     end
     T.truthy(n >= 4, "wall cubes present")
+end)
+
+T.test("layout: free height places the lip base at height - 4.4", function()
+    local parts = L.build(cfg({height = 20}))
+    local cubes, lips = 0, 0
+    for _, p in ipairs(parts) do
+        if p.shape == "cube" and p.size[3] > 3 then
+            cubes = cubes + 1
+            T.near(p.at[3] + p.size[3], 15.6)
+        end
+        if p.file and p.file:find("lip_", 1, true) then
+            lips = lips + 1
+            T.near(p.at[3], 15.6)
+        end
+    end
+    T.truthy(cubes >= 4, "wall cubes present")
+    T.truthy(lips > 0, "lip pieces present")
+end)
+
+T.test("layout: very short solid wall uses one underhanging corner tube", function()
+    local parts = L.build(cfg({lip = "None", height = 8}))
+    T.eq(count(parts, function(p) return p.file and p.file:find("tube_", 1, true) end), 4)
+    for _, p in ipairs(parts) do
+        if p.file and p.file:find("tube_", 1, true) then
+            T.eq(p.file, "assets/tube_t1.5_h2.25.stl")
+            T.near(p.at[3], 5.75)
+        end
+        if p.shape == "cube" and p.size[3] > 0.5 and p.size[3] < 3 and p.at[3] > 6 then
+            T.near(p.at[3], 7); T.near(p.at[3] + p.size[3], 8)
+        end
+    end
 end)

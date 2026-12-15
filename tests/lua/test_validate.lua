@@ -2,7 +2,7 @@ local T = require("t")
 local V = require("gf_validate")
 
 local function opts(over)
-    local o = {name = "My bin", grid_size = 42.0, x_units = 2, y_units = 2, z_units = 3, bottom = "Solid",
+    local o = {name = "My bin", grid_size = 42.0, x_units = 2, y_units = 2, height = 25.4, bottom = "Solid",
                wall = "1.5", lip = "Standard"}
     for k, v in pairs(over or {}) do o[k] = v end
     return o
@@ -39,4 +39,24 @@ end)
 T.test("validate: bad unit counts and thickness are reported together", function()
     local _, e = V.box(opts({x_units = 0, wall = "1.55"}))
     T.contains(e, "Width"); T.contains(e, "Outer wall thickness")
+end)
+
+T.test("validate: Standard lip needs at least 11.4 mm", function()
+    local _, e = V.box(opts({height = 11.3}))
+    T.contains(e, "at least 11.4")
+end)
+
+T.test("validate: None lip accepts 11.3 mm", function()
+    local _, e = V.box(opts({height = 11.3, lip = "None"}))
+    T.eq(#e, 0, table.concat(e, "; "))
+end)
+
+T.test("validate: None lip needs at least 7.0 mm", function()
+    local _, e = V.box(opts({height = 6.9, lip = "None"}))
+    T.contains(e, "at least 7.0")
+end)
+
+T.test("validate: height above 300 is rejected", function()
+    local _, e = V.box(opts({height = 301}))
+    T.contains(e, "at most 300")
 end)

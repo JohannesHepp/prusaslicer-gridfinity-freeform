@@ -40,7 +40,21 @@ function M.box(opts)
     cfg.G = opts.grid_size
     cfg.x = whole(opts.x_units, 1, 10, "Width", e)
     cfg.y = whole(opts.y_units, 1, 10, "Depth", e)
-    cfg.z = whole(opts.z_units, 1, 20, "Height", e)
+    local h = opts.height
+    local lip_std = opts.lip == "Standard"
+    local min_h = lip_std and (S.SOLID_FLOOR_TOP + S.LIP_H) or S.SOLID_FLOOR_TOP
+    if type(h) ~= "number" or h ~= h then
+        add(e, "Height must be a number")
+    elseif h > S.HEIGHT_MAX then
+        add(e, "Height must be at most %d mm", S.HEIGHT_MAX)
+    elseif h < min_h - 1e-9 then
+        if lip_std then
+            add(e, "Height must be at least %.1f mm with a Standard lip", min_h)
+        else
+            add(e, "Height must be at least %.1f mm", min_h)
+        end
+    end
+    cfg.height = h
     cfg.bottom = choice(opts.bottom, {"Solid", "Hollow"}, "Bottom type", e)
     cfg.hollow = cfg.bottom == "Hollow"
     cfg.t = choice(opts.wall, S.THICKNESSES, "Outer wall thickness", e) and tonumber(opts.wall)
