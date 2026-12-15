@@ -38,5 +38,5 @@ end)
 
 T.test("validate: bad unit counts and thickness are reported together", function()
     local _, e = V.box(opts({x_units = 0, wall = "1.55"}))
-    T.contains(e, "X units"); T.contains(e, "Outer wall thickness")
+    T.contains(e, "Width"); T.contains(e, "Outer wall thickness")
 end)

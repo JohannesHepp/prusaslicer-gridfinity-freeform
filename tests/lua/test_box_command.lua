@@ -46,6 +46,6 @@ T.test("box command: invalid settings raise before touching the project", functi
     o.x_units = 0
     local ok, err = pcall(env.execute, o)
     T.eq(ok, false)
-    T.truthy(tostring(err):find("X units", 1, true), tostring(err))
+    T.truthy(tostring(err):find("Width", 1, true), tostring(err))
     T.eq(log.added, nil)
 end)

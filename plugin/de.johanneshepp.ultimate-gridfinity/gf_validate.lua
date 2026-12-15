@@ -38,9 +38,9 @@ function M.box(opts)
         add(e, "Grid size must be from %d to %d mm", S.GRID_MIN, S.GRID_MAX)
     end
     cfg.G = opts.grid_size
-    cfg.x = whole(opts.x_units, 1, 10, "X units", e)
-    cfg.y = whole(opts.y_units, 1, 10, "Y units", e)
-    cfg.z = whole(opts.z_units, 1, 20, "Z units", e)
+    cfg.x = whole(opts.x_units, 1, 10, "Width", e)
+    cfg.y = whole(opts.y_units, 1, 10, "Depth", e)
+    cfg.z = whole(opts.z_units, 1, 20, "Height", e)
     cfg.bottom = choice(opts.bottom, {"Solid", "Hollow"}, "Bottom type", e)
     cfg.hollow = cfg.bottom == "Hollow"
     cfg.t = choice(opts.wall, S.THICKNESSES, "Outer wall thickness", e) and tonumber(opts.wall)
