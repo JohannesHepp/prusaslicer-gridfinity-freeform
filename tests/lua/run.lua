@@ -5,6 +5,7 @@ local suites = {
     "test_tile",
     "test_dividers",
     "test_validate",
+    "test_layout_box",
 }
 for _, name in ipairs(suites) do
     local ok, err = pcall(require, name)
