@@ -1,0 +1,14 @@
+-- Run from the repo root: lua tests/lua/run.lua
+package.path = "plugin/de.johanneshepp.ultimate-gridfinity/?.lua;tests/lua/?.lua;" .. package.path
+local T = require("t")
+local suites = {
+    "test_tile",
+}
+for _, name in ipairs(suites) do
+    local ok, err = pcall(require, name)
+    if not ok then
+        T.failed = T.failed + 1
+        T.failures[#T.failures + 1] = "loading " .. name .. ": " .. tostring(err)
+    end
+end
+os.exit(T.report() and 0 or 1)
