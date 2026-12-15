@@ -1,0 +1,6 @@
+spike/
+plugin/*/assets/
+__pycache__/
+*.pem.private
+*-private.pem
+.DS_Store
