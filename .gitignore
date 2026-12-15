@@ -4,3 +4,5 @@ __pycache__/
 *.pem.private
 *-private.pem
 .DS_Store
+private_key.pem
+*.private.pem
