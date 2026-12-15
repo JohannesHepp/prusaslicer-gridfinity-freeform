@@ -97,3 +97,39 @@ T.test("layout: hollow 2x2x3 on a 36 mm grid has strips, fillers and shells", fu
         end
     end
 end)
+
+local function cylinders(parts, role)
+    local out = {}
+    for _, p in ipairs(parts) do
+        if p.shape == "cylinder" and p.role == role then out[#out + 1] = p end
+    end
+    return out
+end
+
+T.test("holes: solid 2x1 standard magnets", function()
+    local holes = cylinders(L.build(cfg({x = 2, magnets = "Standard"})), "negative")
+    T.eq(#holes, 8)
+    T.near(holes[1].r, 3.1); T.near(holes[1].h, 2.11); T.near(holes[1].at[3], -0.01)
+    T.near(holes[1].at[1], 7.75); T.near(holes[1].at[2], 7.75)
+end)
+
+T.test("holes: magnet offset follows the grid size", function()
+    local holes = cylinders(L.build(cfg({G = 36.0, x = 2, magnets = "Standard"})), "negative")
+    T.eq(#holes, 8)
+    T.near(holes[5].at[1], 43.75); T.near(holes[5].at[2], 7.75)
+end)
+
+T.test("holes: corner style uses only the bin's outer corners", function()
+    local holes = cylinders(L.build(cfg({x = 3, y = 3, magnets = "Corner"})), "negative")
+    T.eq(#holes, 4)
+    T.near(holes[3].at[1], 117.75); T.near(holes[3].at[2], 117.75)
+end)
+
+T.test("holes: hollow adds one boss per position sized to the deepest hole", function()
+    local parts = L.build(cfg({x = 2, bottom = "Hollow", hollow = true, magnets = "Standard", screws = "Standard",
+                               screw_depth = 3.25}))
+    local bosses = cylinders(parts, "solid")
+    T.eq(#bosses, 8)
+    T.near(bosses[1].r, 4.6); T.near(bosses[1].h, 4.75); T.near(bosses[1].at[3], 0)
+    T.eq(#cylinders(parts, "negative"), 16)
+end)

@@ -139,6 +139,55 @@ local function add_lip(add, S, tile, cfg, W, D, top)
         function(len) return string.format("assets/lip_std_run%g.stl", len) end)
 end
 
+local function hole_positions(S, cfg, style)
+    local G, off = cfg.G, S.magnet_offset(cfg.G)
+    if style == "Standard" then
+        local pts = {}
+        for j = 0, cfg.y - 1 do
+            for i = 0, cfg.x - 1 do
+                for _, o in ipairs({{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) do
+                    pts[#pts + 1] = {S.cell_center(G, i) + o[1] * off, S.cell_center(G, j) + o[2] * off}
+                end
+            end
+        end
+        return pts
+    elseif style == "Corner" then
+        local x0, x1 = S.cell_center(G, 0) - off, S.cell_center(G, cfg.x - 1) + off
+        local y0, y1 = S.cell_center(G, 0) - off, S.cell_center(G, cfg.y - 1) + off
+        return {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}}
+    end
+    return {}
+end
+
+local function add_holes(add, S, cfg)
+    local by_key, order = {}, {}
+    local function hole(p, r, depth)
+        local key = string.format("%.3f,%.3f", p[1], p[2])
+        if not by_key[key] then
+            by_key[key] = {x = p[1], y = p[2], holes = {}}
+            order[#order + 1] = key
+        end
+        local list = by_key[key].holes
+        list[#list + 1] = {r = r, depth = depth}
+    end
+    for _, p in ipairs(hole_positions(S, cfg, cfg.magnets)) do hole(p, cfg.magnet_r, cfg.magnet_h) end
+    for _, p in ipairs(hole_positions(S, cfg, cfg.screws)) do hole(p, S.SCREW_R, cfg.screw_depth) end
+    for _, key in ipairs(order) do
+        local pos = by_key[key]
+        if cfg.hollow then
+            local br, bh = 0, 0
+            for _, h in ipairs(pos.holes) do
+                br = math.max(br, h.r)
+                bh = math.max(bh, h.depth)
+            end
+            add{shape = "cylinder", r = br + cfg.t, h = bh + cfg.t, at = {pos.x, pos.y, 0}, role = "solid"}
+        end
+        for _, h in ipairs(pos.holes) do
+            add{shape = "cylinder", r = h.r, h = h.depth + 0.01, at = {pos.x, pos.y, -0.01}, role = "negative"}
+        end
+    end
+end
+
 function M.build(cfg)
     local S = require("gf_spec")
     local tile = require("gf_tile")
@@ -150,6 +199,7 @@ function M.build(cfg)
     local base = add_floor(add, S, cfg, W, D)
     add_walls(add, S, tile, cfg, W, D, base, top)
     add_lip(add, S, tile, cfg, W, D, top)
+    add_holes(add, S, cfg)
     return parts
 end
 
