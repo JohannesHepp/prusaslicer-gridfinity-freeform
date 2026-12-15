@@ -133,3 +133,63 @@ T.test("holes: hollow adds one boss per position sized to the deepest hole", fun
     T.near(bosses[1].r, 4.6); T.near(bosses[1].h, 4.75); T.near(bosses[1].at[3], 0)
     T.eq(#cylinders(parts, "negative"), 16)
 end)
+
+local function fill_sides(parts)
+    local out = {}
+    for _, p in ipairs(parts) do
+        if p.file and p.file:find("assets/fill_side_t", 1, true) then out[#out + 1] = p end
+    end
+    return out
+end
+
+local function cube_at_z(parts, z)
+    local out = {}
+    for _, p in ipairs(parts) do
+        if p.shape == "cube" and math.abs(p.at[3] - z) < 1e-9 then out[#out + 1] = p end
+    end
+    return out
+end
+
+T.test("dividers: hollow divider through a pocket gets a fill", function()
+    local parts = L.build(cfg({bottom = "Hollow", hollow = true, div_x = {20.75}}))
+    local f = fill_sides(parts)
+    T.eq(#f, 4)
+    T.near(f[1].at[1], 20.55); T.near(f[1].at[2], 0); T.eq(f[1].rot, 0)
+    T.near(f[2].at[2], 41.5); T.eq(f[2].rot, 180)
+    T.near(f[3].at[1], 20.95)
+    local centre = cube_at_z(parts, 1.45)
+    T.eq(#centre, 1)
+    T.near(centre[1].at[1], 20.35); T.near(centre[1].at[2], 3.85)
+    T.near(centre[1].size[2], 33.8); T.near(centre[1].size[3], 4.8)
+    local divider = cube_at_z(parts, 6.25)
+    T.eq(#divider, 1)
+    T.near(divider[1].at[1], 20.35); T.near(divider[1].at[2], 1.5)
+    T.near(divider[1].size[2], 38.5); T.near(divider[1].size[3], 14.75)
+end)
+
+T.test("dividers: divider on a ridge needs no fill", function()
+    local parts = L.build(cfg({x = 2, bottom = "Hollow", hollow = true, div_x = {41.75}}))
+    T.eq(#fill_sides(parts), 0)
+    T.eq(#cube_at_z(parts, 1.45), 0)
+end)
+
+T.test("dividers: Y dividers fill every column, rotated west and east", function()
+    local parts = L.build(cfg({x = 2, bottom = "Hollow", hollow = true, div_y = {20.75}}))
+    local f = fill_sides(parts)
+    T.eq(#f, 8)
+    T.eq(f[1].rot, 270); T.near(f[1].at[1], 0)
+    T.eq(f[2].rot, 90); T.near(f[2].at[1], 41.5)
+    T.eq(#cube_at_z(parts, 1.45), 2)
+end)
+
+T.test("dividers: solid dividers start on the floor and have no fills", function()
+    local parts = L.build(cfg({div_x = {20.75}}))
+    T.eq(#fill_sides(parts), 0)
+    local found = false
+    for _, p in ipairs(parts) do
+        if p.shape == "cube" and math.abs(p.size[1] - 0.8) < 1e-9 then
+            found = true; T.near(p.at[3], 7.0); T.near(p.size[3], 14.0)
+        end
+    end
+    T.truthy(found, "divider cube missing")
+end)
