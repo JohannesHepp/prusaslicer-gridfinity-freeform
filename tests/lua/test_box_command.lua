@@ -1,0 +1,46 @@
+local T = require("t")
+local fake = require("fake_api")
+local S = require("gf_spec")
+
+local function load_command(api)
+    local env = setmetatable({api = api, VolumeType = fake.VolumeType}, {__index = _G})
+    local chunk = assert(loadfile("plugin/de.johanneshepp.ultimate-gridfinity/box.lua", "t", env))
+    chunk()
+    return env
+end
+
+local function defaults(info)
+    local o = {}
+    for _, p in ipairs(info.params) do o[p.name] = p.default end
+    return o
+end
+
+T.test("box command: dialog thickness list matches the spec", function()
+    local env = load_command(fake.new())
+    for _, p in ipairs(env.info.params) do
+        if p.name == "wall" then
+            T.eq(table.concat(p.allowed_values, ","), table.concat(S.THICKNESSES, ","))
+            T.eq(p.default, "1.5")
+        end
+    end
+    T.eq(env.info.params[1].name, "grid_size"); T.eq(env.info.params[1].default, 42.0)
+end)
+
+T.test("box command: defaults produce one object", function()
+    local api, log = fake.new()
+    local env = load_command(api)
+    env.execute(defaults(env.info))
+    T.truthy(log.added, "add_object not called")
+    T.truthy(#log.added.other_volumes > 10, "expected many volumes")
+end)
+
+T.test("box command: invalid settings raise before touching the project", function()
+    local api, log = fake.new()
+    local env = load_command(api)
+    local o = defaults(env.info)
+    o.x_units = 0
+    local ok, err = pcall(env.execute, o)
+    T.eq(ok, false)
+    T.truthy(tostring(err):find("X units", 1, true), tostring(err))
+    T.eq(log.added, nil)
+end)

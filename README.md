@@ -1,0 +1,13 @@
+# Ultimate Gridfinity Generator
+
+A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins right on the plate via
+**Plugins → Ultimate Gridfinity → Box**.
+
+- **Any grid size**: the standard 42 mm or anything from 20 to 100 mm (e.g. 36 × 36).
+- **Hollow bottom**: the feet become a uniform shell (same thickness as the outer wall), saving a lot of filament.
+- Stacking lip, magnet and screw holes, dividers.
+
+## Development
+
+    scripts/test.sh       # Python + Lua tests (needs `brew install lua`)
+    scripts/dev-link.sh   # build STL assets and link the plugin into PrusaSlicer3-dev; then Plugins → Rescan
