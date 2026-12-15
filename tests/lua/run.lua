@@ -3,6 +3,8 @@ package.path = "plugin/de.johanneshepp.ultimate-gridfinity/?.lua;tests/lua/?.lua
 local T = require("t")
 local suites = {
     "test_tile",
+    "test_dividers",
+    "test_validate",
 }
 for _, name in ipairs(suites) do
     local ok, err = pcall(require, name)
