@@ -148,7 +148,8 @@ function M.build(cfg)
     local top = S.UNIT_Z * cfg.z
     add_cells(add, S, tile, cfg)
     local base = add_floor(add, S, cfg, W, D)
-    add_walls(add, S, tile, cfg, W, D, base, top)
+    local wall_top = cfg.lip == "Standard" and top or top + S.LIP_H
+    add_walls(add, S, tile, cfg, W, D, base, wall_top)
     add_lip(add, S, tile, cfg, W, D, top)
     return parts
 end

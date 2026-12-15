@@ -95,3 +95,35 @@ T.test("layout: hollow 2x2x3 on a 36 mm grid has strips, fillers and shells", fu
         end
     end
 end)
+
+T.test("layout: lip None keeps full height with plain walls", function()
+    local parts = L.build(cfg({lip = "None"}))
+    local cubes, max_top = 0, 0
+    for _, p in ipairs(parts) do
+        if p.shape == "cube" and p.size[3] > 3 then
+            cubes = cubes + 1
+            T.near(p.at[3] + p.size[3], 25.4)
+        end
+        if p.file and p.file:find("tube_", 1, true) then
+            local len = p.file:find("_h7.stl", 1, true) and 7 or 2.25
+            T.truthy(p.at[3] + len <= 25.4 + 1e-9, "tube within top")
+            if p.at[3] + len > max_top then max_top = p.at[3] + len end
+        end
+    end
+    T.truthy(cubes >= 4, "wall cubes present")
+    T.near(max_top, 25.4)
+    T.eq(count(parts, function(p) return p.file and p.file:find("lip_", 1, true) end), 0)
+end)
+
+T.test("layout: lip None on a Z=1 solid bin still gets walls", function()
+    local parts = L.build(cfg({lip = "None", z = 1}))
+    T.truthy(count(parts, with_file("tube_t1.5_h2.25.stl")) >= 1, "has 2.25 tubes")
+    local n = 0
+    for _, p in ipairs(parts) do
+        if p.shape == "cube" and p.size[3] > 3 then
+            n = n + 1
+            T.near(p.at[3], 7); T.near(p.at[3] + p.size[3], 11.4)
+        end
+    end
+    T.truthy(n >= 4, "wall cubes present")
+end)
