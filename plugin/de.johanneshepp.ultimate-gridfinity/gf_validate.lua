@@ -17,19 +17,26 @@ local function whole(v, lo, hi, label, errors)
     return math.tointeger(v)
 end
 
+local function checked_name(v, default, errors)
+    local name = type(v) == "string" and trim(v) or ""
+    if name == "" then name = default end
+    if #name > 80 then add(errors, "Name must be at most 80 characters") end
+    return name
+end
+
+-- Returns nil (plus an error) for an unusable grid size.
+local function checked_grid(v, S, errors)
+    if type(v) == "number" and v >= S.GRID_MIN and v <= S.GRID_MAX then return v end
+    add(errors, "Grid size must be from %d to %d mm", S.GRID_MIN, S.GRID_MAX)
+    return nil
+end
+
 function M.box(opts)
     local S = require("gf_spec")
     local e, cfg = {}, {}
 
-    local name = type(opts.name) == "string" and trim(opts.name) or ""
-    if name == "" then name = S.DEFAULT_NAME end
-    if #name > 80 then add(e, "Name must be at most 80 characters") end
-    cfg.name = name
-
-    if type(opts.grid_size) ~= "number" or opts.grid_size < S.GRID_MIN or opts.grid_size > S.GRID_MAX then
-        add(e, "Grid size must be from %d to %d mm", S.GRID_MIN, S.GRID_MAX)
-    end
-    cfg.G = opts.grid_size
+    cfg.name = checked_name(opts.name, S.DEFAULT_NAME, e)
+    cfg.G = checked_grid(opts.grid_size, S, e)
     cfg.x = whole(opts.x_units, 1, 10, "Width", e)
     cfg.y = whole(opts.y_units, 1, 10, "Depth", e)
     local h = opts.height
@@ -67,6 +74,60 @@ function M.box(opts)
         end
     end
     cfg.lip = opts.lip and "Standard" or "None"
+    return cfg, e
+end
+
+-- One direction of a baseplate: n full cells with `lo` mm before (left/front) and `hi` mm after them.
+local function axis(G, n, lo, hi)
+    return {n = n, lo = lo, hi = hi, size = G * n + lo + hi}
+end
+
+local function custom_axis(S, G, total, align, label, errors)
+    if type(total) ~= "number" or not (total > 0) then
+        add(errors, "%s must be filled in for a custom size", label)
+        return nil
+    end
+    if not G then return nil end
+    if total < G - 1e-9 then
+        add(errors, "%s must be at least one grid size (%g mm)", label, G)
+        return nil
+    end
+    if total >= G * (S.MAX_CELLS + 1) - 1e-9 then
+        add(errors, "%s must be at most %d full cells", label, S.MAX_CELLS)
+        return nil
+    end
+    if not align then return nil end
+    local n = math.floor(total / G + 1e-9)
+    local rest = total - n * G
+    if rest < S.MIN_REST then rest = 0 end
+    local lo = rest * (align + 1) / 2
+    return axis(G, n, lo, rest - lo)
+end
+
+function M.baseplate(opts)
+    local S = require("gf_spec")
+    local e, cfg = {}, {}
+    cfg.name = checked_name(opts.name, S.DEFAULT_PLATE_NAME, e)
+    cfg.G = checked_grid(opts.grid_size, S, e)
+
+    if opts.size_mode == nil then cfg.mode = S.SIZE_MODES[1].id end
+    for _, m in ipairs(S.SIZE_MODES) do
+        if opts.size_mode == m.label then cfg.mode = m.id end
+    end
+    -- Only the fields the size choice uses are checked: the dialog can't hide the others.
+    if cfg.mode == nil then
+        add(e, "Unknown custom size choice")
+    elseif cfg.mode == "none" then
+        local x = whole(opts.x_units, 1, S.MAX_CELLS, "Width", e)
+        local y = whole(opts.y_units, 1, S.MAX_CELLS, "Depth", e)
+        cfg.x = cfg.G and x and axis(cfg.G, x, 0, 0)
+        cfg.y = cfg.G and y and axis(cfg.G, y, 0, 0)
+    else
+        local ax = whole(opts.align_x, -1, 1, "Align X", e)
+        local ay = whole(opts.align_y, -1, 1, "Align Y", e)
+        cfg.x = custom_axis(S, cfg.G, opts.total_x, ax, "Total width", e)
+        cfg.y = custom_axis(S, cfg.G, opts.total_y, ay, "Total depth", e)
+    end
     return cfg, e
 end
 

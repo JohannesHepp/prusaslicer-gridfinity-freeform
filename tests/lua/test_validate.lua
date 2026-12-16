@@ -82,3 +82,102 @@ T.test("validate: wall with float noise is rounded", function()
     local cfg, e = V.box(opts({wall = 1.2000000001}))
     T.eq(#e, 0, table.concat(e, "; ")); T.eq(cfg.t, 1.2)
 end)
+
+-- Baseplate ---------------------------------------------------------------------------------------
+
+local MODES = require("gf_spec").SIZE_MODES or {{}, {}, {}}
+local NONE, PAD, CUT = MODES[1].label, MODES[2].label, MODES[3].label
+local NIL = {}   -- marks an option the dialog left out
+
+local function plate_opts(over)
+    local o = {name = "Gridfinity baseplate", grid_size = 42.0, x_units = 2, y_units = 2, size_mode = NONE,
+               total_x = 0.0, total_y = 0.0, align_x = 0, align_y = 0}
+    for k, v in pairs(over or {}) do
+        if v == NIL then o[k] = nil else o[k] = v end
+    end
+    return o
+end
+
+local function axis(a, n, lo, hi, size)
+    T.eq(a.n, n); T.near(a.lo, lo); T.near(a.hi, hi); T.near(a.size, size)
+end
+
+T.test("baseplate: size choices have the agreed texts", function()
+    T.eq(NONE, "No custom size: fields below are ignored")
+    T.eq(PAD, "Custom size, padding: solid edge fills the rest")
+    T.eq(CUT, "Custom size, cut: partial cells fill the rest")
+end)
+
+T.test("baseplate: units without a custom size", function()
+    local c, e = V.baseplate(plate_opts({x_units = 3}))
+    T.eq(#e, 0, table.concat(e, "; "))
+    T.eq(c.mode, "none"); T.eq(c.name, "Gridfinity baseplate"); T.eq(c.G, 42.0)
+    axis(c.x, 3, 0, 0, 126); axis(c.y, 2, 0, 0, 84)
+end)
+
+T.test("baseplate: alignment splits the rest", function()
+    local want = {[-1] = {0, 10}, [0] = {5, 5}, [1] = {10, 0}}
+    for a, r in pairs(want) do
+        local c, e = V.baseplate(plate_opts({size_mode = PAD, total_x = 94, total_y = 84, align_x = a}))
+        T.eq(#e, 0, table.concat(e, "; ")); T.eq(c.mode, "padding")
+        axis(c.x, 2, r[1], r[2], 94); axis(c.y, 2, 0, 0, 84)
+    end
+end)
+
+T.test("baseplate: totals just off a whole multiple", function()
+    local c, e = V.baseplate(plate_opts({size_mode = CUT, total_x = 84.05, total_y = 83.95, align_y = -1}))
+    T.eq(#e, 0, table.concat(e, "; ")); T.eq(c.mode, "cut")
+    axis(c.x, 2, 0, 0, 84); axis(c.y, 1, 0, 41.95, 83.95)
+end)
+
+T.test("baseplate: ten full cells plus a rest are allowed", function()
+    local c, e = V.baseplate(plate_opts({size_mode = CUT, total_x = 461, total_y = 420}))
+    T.eq(#e, 0, table.concat(e, "; "))
+    axis(c.x, 10, 20.5, 20.5, 461); axis(c.y, 10, 0, 0, 420)
+end)
+
+T.test("baseplate: missing size choice means no custom size", function()
+    local c, e = V.baseplate(plate_opts({size_mode = NIL}))
+    T.eq(#e, 0, table.concat(e, "; ")); T.eq(c.mode, "none")
+end)
+
+T.test("baseplate: empty name falls back to the default", function()
+    local c, e = V.baseplate(plate_opts({name = "  "}))
+    T.eq(#e, 0, table.concat(e, "; ")); T.eq(c.name, "Gridfinity baseplate")
+end)
+
+local function rejects(over, ...)
+    local _, e = V.baseplate(plate_opts(over))
+    local want = {...}
+    T.eq(#e, #want, "errors: " .. table.concat(e, " | "))
+    for _, w in ipairs(want) do T.contains(e, w) end
+end
+
+T.test("baseplate: fields the size choice doesn't use are ignored", function()
+    rejects({total_x = NIL, total_y = -5, align_x = 7, align_y = NIL})
+    rejects({size_mode = PAD, total_x = 94, total_y = 94, x_units = 0, y_units = NIL})
+end)
+
+T.test("baseplate: a custom size needs both totals", function()
+    local missing = "Total depth must be filled in for a custom size"
+    for _, v in ipairs({0, NIL, -3, 0 / 0}) do rejects({size_mode = PAD, total_x = 94, total_y = v}, missing) end
+    rejects({size_mode = CUT, total_x = 0, total_y = 94}, "Total width must be filled in for a custom size")
+end)
+
+T.test("baseplate: totals out of range are rejected", function()
+    rejects({size_mode = CUT, total_x = 41, total_y = 94}, "Total width must be at least one grid size (42 mm)")
+    rejects({size_mode = CUT, total_x = 462, total_y = 94}, "Total width must be at most 10 full cells")
+    rejects({size_mode = CUT, total_x = math.huge, total_y = 94}, "Total width must be at most 10 full cells")
+end)
+
+T.test("baseplate: other bad settings are rejected", function()
+    rejects({size_mode = CUT, total_x = 94, total_y = 94, align_x = 2}, "Align X must be a whole number from -1 to 1")
+    rejects({size_mode = CUT, total_x = 94, total_y = 94, align_y = -2}, "Align Y must be a whole number from -1 to 1")
+    rejects({size_mode = "Padding"}, "Unknown custom size choice")
+    rejects({x_units = 11, y_units = 0}, "Width must be a whole number from 1 to 10", "Depth must be a whole number from 1 to 10")
+    rejects({name = string.rep("a", 81)}, "Name must be at most 80 characters")
+end)
+
+T.test("baseplate: all problems are reported together", function()
+    rejects({grid_size = 10, size_mode = PAD}, "Grid size", "Total width must be filled in", "Total depth must be filled in")
+end)

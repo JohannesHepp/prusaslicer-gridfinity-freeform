@@ -20,6 +20,21 @@ S.STRIP_HALF = 0.5        -- hollow: half width of the ridge strips between cell
 S.ROT_SIGN = 1            -- sign PrusaSlicer uses for rotate.z; confirmed in Task 11
 S.THICKNESSES = {"0.8", "0.9", "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "2.0"}
 
+-- Baseplate
+S.DEFAULT_PLATE_NAME = "Gridfinity baseplate"
+S.PLATE_R = 4.0           -- outer corner radius
+S.PLATE_H = 4.65
+S.PLATE_RIDGE_HALF = 2.85 -- half width of a ridge at the bottom
+S.PLATE_TRIM_H = 4.75     -- trims reach just past the top
+S.MAX_CELLS = 10          -- per direction
+S.MIN_REST = 0.1          -- a smaller rest of a custom size is dropped
+-- Entries of the size dropdown; baseplate.lua repeats the labels (no require at scan time).
+S.SIZE_MODES = {
+    {id = "none", label = "No custom size: fields below are ignored"},
+    {id = "padding", label = "Custom size, padding: solid edge fills the rest"},
+    {id = "cut", label = "Custom size, cut: partial cells fill the rest"},
+}
+
 function S.tstr(t) return string.format("%.1f", t) end
 function S.is_standard(G) return math.abs(G - S.STANDARD_GRID) < 1e-9 end
 function S.cell_half(G) return G / 2 - S.CLEAR end
