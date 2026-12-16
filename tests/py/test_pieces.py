@@ -61,9 +61,18 @@ class PiecesTest(unittest.TestCase):
                 self.assertSolid(m)
                 lo, hi = m.bounds()
                 self.assertAlmostEqual(hi[2], 4.75 + t)
-                self.assertAlmostEqual(hi[0], 21.0)
-                expected = banded_volume(P.FOOT_OUTER) + 42.0 * 42.0 * t - banded_volume(pieces.pocket_profile(t))
+                self.assertAlmostEqual(hi[0], 21.1)
+                expected = banded_volume(P.FOOT_OUTER) + 42.2 * 42.2 * t - banded_volume(pieces.pocket_profile(t))
                 self.assertAlmostEqual(m.signed_volume() / expected, 1.0, delta=0.015)
+
+    def test_hollow_cell_frame_covers_the_grid_corner(self):
+        # Four cells meet at (21, 21). Frames that only touch there leave a pinhole, which PrusaSlicer 3
+        # surrounds with perimeters, so every frame must reach past that point.
+        m = pieces.hollow_cell(1.5)
+        for z in (4.75, 6.25):
+            with self.subTest(z=z):
+                past = [v for v in m.vertices if abs(v[2] - z) < 1e-6 and v[0] > 21.05 and v[1] > 21.05]
+                self.assertTrue(past)
 
     def test_hollow_cell_uses_much_less_material_than_solid(self):
         solid = pieces.foot_solid().signed_volume() + (41.5 ** 2) * (7 - 4.75)

@@ -4,6 +4,9 @@ PITCH = 42.0
 BIN_HALF = 20.75          # half of a 42 mm cell outline (42 - 0.5) / 2
 BIN_R = 3.75              # outer corner radius
 CELL_HALF = 21.0          # half of a full 42 mm grid cell
+# The hollow cell's frame reaches past the grid line so neighbouring cells overlap. Frames that only touch
+# leave a pinhole where four cells meet, and PrusaSlicer 3 prints perimeters around it.
+FRAME_HALF = CELL_HALF + 0.1
 FOOT_H = 4.75
 
 # Foot outer surface, bottom to top: (inset, z)

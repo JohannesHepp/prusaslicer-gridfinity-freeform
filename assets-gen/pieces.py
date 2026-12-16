@@ -42,8 +42,8 @@ def foot_solid():
 
 def hollow_cell(t):
     rings = _bin_rings(P.FOOT_OUTER)
-    rings.append(rounded_rect_ring(P.CELL_HALF, 0.0, 0.0, P.FOOT_H))
-    rings.append(rounded_rect_ring(P.CELL_HALF, 0.0, 0.0, P.FOOT_H + t))
+    rings.append(rounded_rect_ring(P.FRAME_HALF, 0.0, 0.0, P.FOOT_H))
+    rings.append(rounded_rect_ring(P.FRAME_HALF, 0.0, 0.0, P.FOOT_H + t))
     rings += _bin_rings(pocket_profile(t))
     return loft(rings)
 
