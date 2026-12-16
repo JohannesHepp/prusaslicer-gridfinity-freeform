@@ -158,7 +158,10 @@ class PiecesTest(unittest.TestCase):
     def test_plate_trim_corner(self):
         m = pieces.plate_trim_corner()
         self.assertSolid(m)
-        self.assertAlmostEqual(m.signed_volume(), 59.156, places=2)
+        lo, hi = m.bounds()   # no bigger than the plate: PrusaSlicer counts it in the object's size
+        for got, want in zip(lo + hi, (-4.0, -4.0, 0.0, 0.0, 0.0, 4.65)):
+            self.assertAlmostEqual(got, want, places=5)
+        self.assertAlmostEqual(m.signed_volume(), (16 - math.pi * 3.99 ** 2 / 4) * 4.65, delta=0.15)
 
 
 if __name__ == "__main__":

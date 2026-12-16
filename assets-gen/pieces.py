@@ -145,5 +145,6 @@ def plate_inner_corner():
 
 
 def plate_trim_corner():
-    """Negative piece: removes anything outside the plate's rounded corner."""
-    return _corner_block(P.PLATE_R + 1.0, P.PLATE_H + 0.1, P.PLATE_R)
+    """Negative piece: rounds the plate's corner. PrusaSlicer counts negative volumes in the object's size,
+    so it must not reach past the plate."""
+    return _corner_block(P.PLATE_R, P.PLATE_H, P.PLATE_R - 0.01)   # 0.01: see plate_inner_corner

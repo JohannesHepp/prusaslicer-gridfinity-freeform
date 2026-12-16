@@ -32,22 +32,27 @@ function M.build(cfg)
             add{shape = "stl", file = string.format(file, s.len), at = {x, y, 0}, rot = rot}
         end
     end
-    -- Half ridge along the side from corner a to corner b, making room for rounded corners.
-    local function edge(a, b, length)
+    -- Half ridge along the side from corner a to corner b, `rest` mm in from it, making room for rounded
+    -- corners.
+    local function edge(a, b, length, rest)
         local from, to = plain(a) and R or 0, plain(b) and R or 0
         local dx, dy = (b.x - a.x) / length, (b.y - a.y) / length
-        line(EDGE_RUN, length - from - to, a.rot, function(s) return a.x + dx * (from + s), a.y + dy * (from + s) end)
+        local x0, y0 = a.x - dy * rest, a.y + dx * rest   -- the plate lies to the left of a -> b
+        line(EDGE_RUN, length - from - to, a.rot, function(s) return x0 + dx * (from + s), y0 + dy * (from + s) end)
     end
+    local function thin(rest) return rest > 0 and rest < S.PLATE_RIDGE_HALF end
+    -- A full ridge would stick out of a side closer than half its width. Padding fills that side anyway.
+    local function half(rest) return rest == 0 or (padding and thin(rest)) end
 
     -- Lines along X come first: the first part must be unrotated.
     for k = 0, Y.n do
-        if k == 0 and Y.lo == 0 then edge(SW, SE, W)
-        elseif k == Y.n and Y.hi == 0 then edge(NE, NW, W)
+        if k == 0 and half(Y.lo) then edge(SW, SE, W, Y.lo)
+        elseif k == Y.n and half(Y.hi) then edge(NE, NW, W, Y.hi)
         else line(RIDGE_RUN, W, 0, function(s) return s, Y.lo + k * G end) end
     end
     for k = 0, X.n do
-        if k == 0 and X.lo == 0 then edge(NW, SW, D)
-        elseif k == X.n and X.hi == 0 then edge(SE, NE, D)
+        if k == 0 and half(X.lo) then edge(NW, SW, D, X.lo)
+        elseif k == X.n and half(X.hi) then edge(SE, NE, D, X.hi)
         else line(RIDGE_RUN, D, 90, function(s) return X.lo + k * G, s end) end
     end
 
@@ -62,20 +67,25 @@ function M.build(cfg)
         end
     end
 
-    if padding then
-        if X.lo > 0 then cube(0, 0, X.lo, D, S.PLATE_H) end
-        if X.hi > 0 then cube(W - X.hi, 0, X.hi, D, S.PLATE_H) end
-        if Y.lo > 0 then cube(0, 0, W, Y.lo, S.PLATE_H) end
-        if Y.hi > 0 then cube(0, D - Y.hi, W, Y.hi, S.PLATE_H) end
+    -- Padding: a solid strip per side. Next to a half ridge it would only touch, which can leave pinholes
+    -- in the slices, so a slightly lower strip reaches into the ridge.
+    local function pad(rest, place)
+        if rest == 0 then return end
+        place(rest, S.PLATE_H)
+        if thin(rest) then place(rest + S.PLATE_SEAM, S.PLATE_H - S.PLATE_SEAM) end
     end
-
-    -- A grid line closer to the side than half a ridge would stick out: cut that off.
-    local function sticks_out(rest) return rest > 0 and rest < S.PLATE_RIDGE_HALF end
-    local h = S.PLATE_TRIM_H
-    if sticks_out(X.lo) then cube(-3, -1, 3, D + 2, h, "negative") end
-    if sticks_out(X.hi) then cube(W, -1, 3, D + 2, h, "negative") end
-    if sticks_out(Y.lo) then cube(-1, -3, W + 2, 3, h, "negative") end
-    if sticks_out(Y.hi) then cube(-1, D, W + 2, 3, h, "negative") end
+    if padding then
+        pad(X.lo, function(w, h) cube(0, 0, w, D, h) end)
+        pad(X.hi, function(w, h) cube(W - w, 0, w, D, h) end)
+        pad(Y.lo, function(w, h) cube(0, 0, W, w, h) end)
+        pad(Y.hi, function(w, h) cube(0, D - w, W, w, h) end)
+    else
+        -- Cut: trim the part of a ridge that sticks out. PrusaSlicer counts this in the size it shows.
+        if thin(X.lo) then cube(-3, -1, 3, D + 2, S.PLATE_H, "negative") end
+        if thin(X.hi) then cube(W, -1, 3, D + 2, S.PLATE_H, "negative") end
+        if thin(Y.lo) then cube(-1, -3, W + 2, 3, S.PLATE_H, "negative") end
+        if thin(Y.hi) then cube(-1, D, W + 2, 3, S.PLATE_H, "negative") end
+    end
     return parts
 end
 

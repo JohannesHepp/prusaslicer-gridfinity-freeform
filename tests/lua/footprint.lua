@@ -20,7 +20,7 @@ local function in_part(p, x, y)
     local quadrant = u <= 0 and v <= 0
     if file == "assets/plate_corner.stl" then return quadrant and r >= INNER_R and r <= 4 end
     if file == "assets/plate_inner_corner.stl" then return quadrant and u >= -4 and v >= -4 and r >= INNER_R end
-    if file == "assets/plate_trim_corner.stl" then return quadrant and u >= -5 and v >= -5 and r >= 4 end
+    if file == "assets/plate_trim_corner.stl" then return quadrant and u >= -4 and v >= -4 and r >= 3.99 end
     error("footprint: unknown part " .. tostring(p.shape) .. " " .. file)
 end
 
@@ -33,6 +33,29 @@ function M.solid_at(parts, x, y)
         end
     end
     return solid
+end
+
+local QUADRANT = {-4, -4, 0, 0}
+
+-- Outer size of all parts, negative ones included: PrusaSlicer shows exactly this as the object's size.
+function M.bounds(parts)
+    local lo, hi = {math.huge, math.huge}, {-math.huge, -math.huge}
+    for _, p in ipairs(parts) do
+        local box = QUADRANT
+        if p.shape == "cube" then box = {0, 0, p.size[1], p.size[2]} end
+        local edge = (p.file or ""):match("/plate_run([%d.]+)%.stl$")
+        local ridge = (p.file or ""):match("/plate_ridge_run([%d.]+)%.stl$")
+        if edge then box = {0, 0, tonumber(edge), 2.85} end
+        if ridge then box = {0, -2.85, tonumber(ridge), 2.85} end
+        local a = math.rad(p.rot or 0)
+        for _, c in ipairs({{box[1], box[2]}, {box[3], box[2]}, {box[3], box[4]}, {box[1], box[4]}}) do
+            local x = p.at[1] + c[1] * math.cos(a) - c[2] * math.sin(a)
+            local y = p.at[2] + c[1] * math.sin(a) + c[2] * math.cos(a)
+            lo[1], lo[2] = math.min(lo[1], x), math.min(lo[2], y)
+            hi[1], hi[2] = math.max(hi[1], x), math.max(hi[2], y)
+        end
+    end
+    return lo, hi
 end
 
 return M

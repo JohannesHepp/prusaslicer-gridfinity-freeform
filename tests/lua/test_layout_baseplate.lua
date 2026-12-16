@@ -17,7 +17,10 @@ local function custom(mode, x, y, ax, ay)
 end
 
 local function kind(p)
-    if p.shape == "cube" then return p.role == "negative" and "strip" or "pad" end
+    if p.shape == "cube" then
+        if p.role == "negative" then return "strip" end
+        return p.size[3] < 4.6 and "seam" or "pad"
+    end
     return (p.file:gsub("^assets/plate_", ""):gsub("[%d.]*%.?stl$", ""))
 end
 
@@ -71,6 +74,11 @@ local function check(label, over, want)
             end
         end
         T.truthy(tested > 1000, "too few points tested")
+        -- Only Cut with a very thin rest needs a trim outside the plate.
+        if not (want or ""):find("strip", 1, true) then
+            local lo, hi = footprint.bounds(parts)
+            T.near(lo[1], 0); T.near(lo[2], 0); T.near(hi[1], cfg.x.size); T.near(hi[2], cfg.y.size)
+        end
     end)
 end
 
@@ -85,7 +93,8 @@ check("94x94 cut", custom(CUT, 94, 94), "ridge_run=24")
 check("94x94 cut, grid front left", custom(CUT, 94, 94, -1, -1), "corner=1 ridge_run=16 run=8")
 check("94x84 cut", custom(CUT, 94, 84), "ridge_run=10 run=8")
 check("86x86 cut, rest thinner than a ridge", custom(CUT, 86, 86), "ridge_run=18 strip=4")
-check("86x86 padding, rest thinner than a ridge", custom(PAD, 86, 86))
+check("86x86 padding, rest thinner than a ridge", custom(PAD, 86, 86),
+    "inner_corner=4 pad=4 ridge_run=6 run=12 seam=4 trim_corner=4")
 check("84.1x84 padding, thinnest rest", custom(PAD, 84.1, 84))
 for ax = -1, 1 do
     for ay = -1, 1 do
@@ -101,11 +110,12 @@ T.test("baseplate layout: cut leaves the partial cells open, padding fills them"
     T.eq(footprint.solid_at(pad, 2, 26), true)
 end)
 
-T.test("baseplate layout: parts sit on the bed; padding is as high as the plate and trims reach past it", function()
-    local _, parts = plate(custom(PAD, 86, 86))
-    for _, p in ipairs(parts) do
-        T.near(p.at[3], 0)
-        if kind(p) == "pad" then T.near(p.size[3], 4.65) end
-        if kind(p) == "strip" then T.near(p.size[3], 4.75) end
+T.test("baseplate layout: no cube is higher than the plate, so its shown height is right", function()
+    for _, o in ipairs({custom(PAD, 86, 86), custom(CUT, 86, 86)}) do
+        local _, parts = plate(o)
+        for _, p in ipairs(parts) do
+            T.near(p.at[3], 0)
+            if p.shape == "cube" then T.near(p.size[3], kind(p) == "seam" and 4.55 or 4.65) end
+        end
     end
 end)

@@ -25,7 +25,7 @@ S.DEFAULT_PLATE_NAME = "Gridfinity baseplate"
 S.PLATE_R = 4.0           -- outer corner radius
 S.PLATE_H = 4.65
 S.PLATE_RIDGE_HALF = 2.85 -- half width of a ridge at the bottom
-S.PLATE_TRIM_H = 4.75     -- trims reach just past the top
+S.PLATE_SEAM = 0.1        -- how far thin padding reaches into its half ridge, staying under the slope
 S.MAX_CELLS = 10          -- per direction
 S.MIN_REST = 0.1          -- a smaller rest of a custom size is dropped
 -- Entries of the size dropdown; baseplate.lua repeats the labels (no require at scan time).
