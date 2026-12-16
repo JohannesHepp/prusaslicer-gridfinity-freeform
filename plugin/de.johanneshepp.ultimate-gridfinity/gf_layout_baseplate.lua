@@ -10,10 +10,11 @@ function M.build(cfg)
     local tile = require("gf_tile")
     local X, Y, G, R = cfg.x, cfg.y, cfg.G, S.PLATE_R
     local W, D, padding = X.size, Y.size, cfg.mode == "padding"
-    local parts = {}
+    local parts, negatives = {}, {}
     local function add(p)
         p.rot, p.role = p.rot or 0, p.role or "solid"
-        parts[#parts + 1] = p
+        local list = p.role == "negative" and negatives or parts
+        list[#list + 1] = p
     end
     local function cube(x, y, sx, sy, h, role)
         add{shape = "cube", size = {sx, sy, h}, at = {x, y, 0}, role = role}
@@ -86,6 +87,8 @@ function M.build(cfg)
         if thin(Y.lo) then cube(-1, -3, W + 2, 3, S.PLATE_H, "negative") end
         if thin(Y.hi) then cube(-1, D, W + 2, 3, S.PLATE_H, "negative") end
     end
+    -- Negatives go last: PrusaSlicer 2 lets them cut only the solids listed before them.
+    for _, p in ipairs(negatives) do parts[#parts + 1] = p end
     return parts
 end
 

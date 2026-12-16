@@ -119,3 +119,16 @@ T.test("baseplate layout: no cube is higher than the plate, so its shown height 
         end
     end
 end)
+
+-- PrusaSlicer 2 lets a negative volume cut only the solids listed before it; alpha15 cuts them all.
+T.test("baseplate layout: negative parts come after every solid", function()
+    for _, o in ipairs({custom(PAD, 94, 94), custom(PAD, 86, 86, -1, 1), custom(CUT, 86, 86)}) do
+        local _, parts = plate(o)
+        local seen = false
+        for _, p in ipairs(parts) do
+            if p.role == "negative" then seen = true
+            else T.truthy(not seen, "a solid follows a negative part") end
+        end
+        T.truthy(seen, "expected negative parts")
+    end
+end)

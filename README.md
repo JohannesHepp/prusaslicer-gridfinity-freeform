@@ -17,6 +17,8 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
 - Size in whole grid units, or an **exact total size in mm** (e.g. for a drawer). The rest becomes a solid
   edge (**padding**) or partial cells (**cut**).
 - **Align X / Y** place the grid within a custom size: -1 left/front, 0 centred, 1 right/back.
+- A custom size needs both totals. If a setting is invalid, nothing is added: PrusaSlicer 3.0.0-alpha15 shows
+  plugin errors only in the terminal it was started from.
 
 ## Development
 
