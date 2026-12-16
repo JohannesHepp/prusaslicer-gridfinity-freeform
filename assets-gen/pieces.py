@@ -85,12 +85,16 @@ def shell_run(t, length):
     return sweep(line_path(0.0, length), shell_profile(t))
 
 
-def _corner_block(size, height):
-    """Square [-size, 0]^2 minus the quarter disc of radius BIN_R, from z = 0 to `height`."""
-    arc = [(P.BIN_R * math.cos(math.radians(270 - 90.0 * k / SEG)),
-            P.BIN_R * math.sin(math.radians(270 - 90.0 * k / SEG))) for k in range(SEG + 1)]
-    poly = [(-size, -size), (0.0, -size)] + arc + [(-size, 0.0)]
-    return loft([[(x, y, 0.0) for x, y in poly], [(x, y, height) for x, y in poly]])
+def _corner_ring(size, radius, z):
+    """Outline at height z of the square [-size, 0]^2 minus the quarter disc of `radius`."""
+    arc = [(radius * math.cos(math.radians(270 - 90.0 * k / SEG)),
+            radius * math.sin(math.radians(270 - 90.0 * k / SEG))) for k in range(SEG + 1)]
+    return [(x, y, z) for x, y in [(-size, -size), (0.0, -size)] + arc + [(-size, 0.0)]]
+
+
+def _corner_block(size, height, radius=P.BIN_R):
+    """Square [-size, 0]^2 minus the quarter disc of `radius`, from z = 0 to `height`."""
+    return loft([_corner_ring(size, radius, 0.0), _corner_ring(size, radius, height)])
 
 
 def frame_corner(t):
@@ -115,3 +119,31 @@ def lip_run(length):
 
 def lip_corner():
     return sweep(_corner_path(), P.LIP_STD)
+
+
+# --- baseplate ---------------------------------------------------------------------
+
+def plate_run(length):
+    """Half ridge along the plate's outer edge: outer face at y = 0, inset along +y."""
+    return sweep(line_path(0.0, length), P.PLATE_HALF)
+
+
+def plate_ridge_run(length):
+    """Full ridge centred on a grid line at y = 0."""
+    return sweep(line_path(0.0, length), P.PLATE_RIDGE)
+
+
+def plate_corner():
+    """Rounded outer corner of the plate."""
+    return sweep(arc_path(P.PLATE_R, 180, 270), P.PLATE_HALF)
+
+
+def plate_inner_corner():
+    """Rounded corner of the grid's opening with a square outside, for corners that meet padding."""
+    # At the top the opening would touch the square's edges; 0.01 mm less keeps the outline simple.
+    return loft([_corner_ring(P.PLATE_R, min(P.PLATE_R - d, P.PLATE_R - 0.01), z) for d, z in P.PLATE_HALF[1:]])
+
+
+def plate_trim_corner():
+    """Negative piece: removes anything outside the plate's rounded corner."""
+    return _corner_block(P.PLATE_R + 1.0, P.PLATE_H + 0.1, P.PLATE_R)

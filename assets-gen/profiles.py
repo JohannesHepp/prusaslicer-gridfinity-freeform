@@ -17,6 +17,12 @@ FOOT_OUTER = [(2.95, 0.0), (2.15, 0.8), (2.15, 2.6), (0.0, 4.75)]
 # runs back to inset 0.8 at z = -1.8 (inside the thinnest wall), so the lip prints without supports.
 LIP_STD = [(0.0, -1.8), (0.0, 4.4), (1.9, 2.5), (1.9, 0.7), (2.6, 0.0), (0.8, -1.8)]
 
+# Baseplate: half of the ridge on a grid line, as (distance from the line, z). Open cells, no bottom slab.
+PLATE_R = 4.0             # outer corner radius
+PLATE_H = 4.65
+PLATE_HALF = [(0.0, 0.0), (2.85, 0.0), (2.15, 0.7), (2.15, 2.5), (0.0, PLATE_H)]
+PLATE_RIDGE = PLATE_HALF[1:] + [(-d, z) for d, z in reversed(PLATE_HALF[1:-1])]
+
 RUNS = (42.0, 32.0, 16.0, 8.0, 4.0, 2.0)   # straight-run piece lengths
 TUBE_HEIGHTS = (7.0, 2.25)
 CORNER_MAX_INSET = 3.7    # corner pieces stop just short of the arc centre; centre cubes cover the rest

@@ -137,6 +137,29 @@ class PiecesTest(unittest.TestCase):
         expected = (4.75 ** 2 - math.pi * 3.75 ** 2 / 4) * 2.5
         self.assertAlmostEqual(m.signed_volume() / expected, 1.0, delta=0.01)
 
+    def test_plate_runs(self):
+        half, full = pieces.plate_run(8.0), pieces.plate_ridge_run(8.0)
+        self.assertSolid(half)
+        self.assertSolid(full)
+        self.assertAlmostEqual(half.signed_volume(), 7.93125 * 8, places=4)
+        self.assertAlmostEqual(full.signed_volume(), 15.8625 * 8, places=4)
+        self.assertEqual(half.bounds(), ((0.0, 0.0, 0.0), (8.0, 2.85, 4.65)))
+        self.assertEqual(full.bounds(), ((0.0, -2.85, 0.0), (8.0, 2.85, 4.65)))
+
+    def test_plate_corners(self):
+        for piece, volume in ((pieces.plate_corner(), 37.178), (pieces.plate_inner_corner(), 53.294)):
+            with self.subTest(volume=volume):
+                self.assertSolid(piece)
+                self.assertAlmostEqual(piece.signed_volume(), volume, places=2)
+                lo, hi = piece.bounds()
+                for got, want in zip(lo + hi, (-4.0, -4.0, 0.0, 0.0, 0.0, 4.65)):
+                    self.assertAlmostEqual(got, want, places=5)
+
+    def test_plate_trim_corner(self):
+        m = pieces.plate_trim_corner()
+        self.assertSolid(m)
+        self.assertAlmostEqual(m.signed_volume(), 59.156, places=2)
+
 
 if __name__ == "__main__":
     unittest.main()

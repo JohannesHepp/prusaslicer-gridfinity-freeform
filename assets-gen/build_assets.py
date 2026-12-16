@@ -25,6 +25,12 @@ def build_all():
         yield f"lip_std_run{length:g}.stl", pieces.lip_run(length)
     yield "lip_std_corner.stl", pieces.lip_corner()
     yield "trim_corner.stl", pieces.trim_corner()
+    for length in P.RUNS:
+        yield f"plate_run{length:g}.stl", pieces.plate_run(length)
+        yield f"plate_ridge_run{length:g}.stl", pieces.plate_ridge_run(length)
+    yield "plate_corner.stl", pieces.plate_corner()
+    yield "plate_inner_corner.stl", pieces.plate_inner_corner()
+    yield "plate_trim_corner.stl", pieces.plate_trim_corner()
 
 
 def main(out_dir):
