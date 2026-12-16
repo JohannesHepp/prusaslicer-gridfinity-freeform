@@ -5,7 +5,7 @@
 	"min_slicer_version": "3.0.0-alpha15",
 	"version": "0.1.0",
 	"author": "6f4cd176-2eaa-4020-b960-9401ed3798b6",
-	"description": "Gridfinity bins for any grid size, with a solid or material-saving hollow bottom",
+	"description": "Gridfinity bins and baseplates for any grid size, with custom total sizes for drawers",
 	"web": "https://johanneshepp.de",
 	"repo": "https://github.com/JohannesHepp/ultimate-gridfinity-generator",
 	"required_apis": {
