@@ -99,7 +99,7 @@ local function custom_axis(S, G, total, align, label, errors)
     if not align then return nil end
     local n = math.floor(total / G + 1e-9)
     local rest = total - n * G
-    if rest < S.MIN_REST then rest = 0 end
+    if rest < S.MIN_REST - 1e-6 then rest = 0 end
     local lo = rest * (align + 1) / 2
     return axis(G, n, lo, rest - lo)
 end

@@ -5,6 +5,7 @@ local suites = {
     "test_tile",
     "test_validate",
     "test_layout_box",
+    "test_layout_baseplate",
     "test_emit",
     "test_box_command",
 }

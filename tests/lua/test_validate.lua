@@ -130,6 +130,11 @@ T.test("baseplate: totals just off a whole multiple", function()
     axis(c.x, 2, 0, 0, 84); axis(c.y, 1, 0, 41.95, 83.95)
 end)
 
+T.test("baseplate: a rest of exactly 0.1 mm is kept despite rounding", function()
+    local c = V.baseplate(plate_opts({size_mode = CUT, total_x = 84.1, total_y = 84}))
+    axis(c.x, 2, 0.05, 0.05, 84.1)
+end)
+
 T.test("baseplate: ten full cells plus a rest are allowed", function()
     local c, e = V.baseplate(plate_opts({size_mode = CUT, total_x = 461, total_y = 420}))
     T.eq(#e, 0, table.concat(e, "; "))
