@@ -15,6 +15,9 @@ Made by [Johannes Hepp](https://johanneshepp.de) · more models on
 A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
 **Plugins → Gridfinity Freeform**.
 
+**Install:** get it from the
+[Prusa Plugin Marketplace](https://plugin-marketplace.prusa3d.com/plugins/de.johanneshepp.gridfinity-freeform).
+
 ![Gridfinity Freeform: bins, a lid, baseplates and labelled lids generated in PrusaSlicer](docs/images/hero.jpg)
 
 ## Box
