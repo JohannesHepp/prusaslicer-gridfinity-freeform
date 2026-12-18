@@ -1,14 +1,23 @@
 # Gridfinity Freeform
 
-A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
-**Plugins → Gridfinity Freeform**.
-
-![Gridfinity Freeform: bins, a lid, baseplates and labelled lids generated in PrusaSlicer](docs/images/hero.jpg)
+[![Release](https://img.shields.io/github/v/release/JohannesHepp/prusaslicer-gridfinity-freeform?sort=semver)](https://github.com/JohannesHepp/prusaslicer-gridfinity-freeform/releases/latest)
+[![Check](https://img.shields.io/github/actions/workflow/status/JohannesHepp/prusaslicer-gridfinity-freeform/check.yml?branch=main&label=check)](https://github.com/JohannesHepp/prusaslicer-gridfinity-freeform/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/github/license/JohannesHepp/prusaslicer-gridfinity-freeform)](LICENSE)
+[![Prusa Plugin Marketplace](https://img.shields.io/badge/Prusa_Plugin_Marketplace-listed-FA6831)](https://plugin-marketplace.prusa3d.com/plugins/de.johanneshepp.gridfinity-freeform)
+<br>
+[![PrusaSlicer 3.0.0-alpha15+](https://img.shields.io/badge/PrusaSlicer-3.0.0--alpha15%2B-FA6831)](https://github.com/prusa3d/PrusaSlicer)
+[![Lua 5.4](https://img.shields.io/badge/Lua-5.4-000080?logo=lua&logoColor=white)](https://www.lua.org/manual/5.4/)
+[![Python 3, stdlib only](https://img.shields.io/badge/Python-3_·_stdlib_only-3776AB?logo=python&logoColor=white)](assets-gen)
 
 Made by [Johannes Hepp](https://johanneshepp.de) · more models on
 [Printables](https://www.printables.com/@Johannes_8189)
 
 <a href="https://buymeacoffee.com/johanneshepp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
+
+A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
+**Plugins → Gridfinity Freeform**.
+
+![Gridfinity Freeform: bins, a lid, baseplates and labelled lids generated in PrusaSlicer](docs/images/hero.jpg)
 
 ## Box
 
