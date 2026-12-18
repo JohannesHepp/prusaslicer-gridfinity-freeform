@@ -19,7 +19,7 @@ Gridfinity bins, lids and baseplates in any grid size, generated right on the pl
 
 ## Good to know
 
-- Needs PrusaSlicer 3.0.0-alpha15 or later.
+- Needs PrusaSlicer 3.0.0-alpha15 or later. For large bins and baseplates (around 10 × 10 units), use 3.0.0-beta1 or later: alpha15 can crash on them.
 - The Name field has no effect yet: PrusaSlicer doesn't let plugins name the objects they add.
 - Lid labels use fonts that ship with macOS and Windows (Arial, Georgia, Impact and more). A font that isn't installed falls back to PrusaSlicer's default.
 - If a setting is invalid, nothing is added. PrusaSlicer shows plugin errors only in the terminal it was started from.

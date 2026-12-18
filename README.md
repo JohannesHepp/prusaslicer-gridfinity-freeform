@@ -12,11 +12,14 @@ Made by [Johannes Hepp](https://johanneshepp.de) · more models on
 
 <a href="https://buymeacoffee.com/johanneshepp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
 
-A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
+A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15 and 3.0.0-beta1) that generates Gridfinity bins, lids and baseplates right on the plate via
 **Plugins → Gridfinity Freeform**.
 
 **Install:** get it from the
 [Prusa Plugin Marketplace](https://plugin-marketplace.prusa3d.com/plugins/de.johanneshepp.gridfinity-freeform).
+
+For large bins and baseplates (around 10 × 10 units), use PrusaSlicer 3.0.0-beta1 or later: alpha15 can
+crash on them, beta1 handles them quickly.
 
 ![Gridfinity Freeform: bins, a lid, baseplates and labelled lids generated in PrusaSlicer](docs/images/hero.jpg)
 
