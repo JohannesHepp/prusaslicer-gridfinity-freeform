@@ -41,26 +41,38 @@ local function cell_box(S, G, i, j)
     return {x0, y0, x0 + G - 2 * S.CLEAR, y0 + G - 2 * S.CLEAR}
 end
 
-local function add_cells(add, S, tile, cfg)
-    local G, ts = cfg.G, S.tstr(cfg.t)
+-- One foot (filled) or hollow shell (hollow) swept around the rounded rectangle box = {x0, y0, x1, y1}.
+-- The centre cube comes first: it is the unrotated main volume when this is the first part.
+local function add_foot(add, S, tile, box, hollow, t)
+    local inset = S.CORNER_MAX_INSET
+    local h = hollow and t or S.FOOT_H
+    add{shape = "cube", size = {box[3] - box[1] - 2 * inset, box[4] - box[2] - 2 * inset, h},
+        at = {box[1] + inset, box[2] + inset, 0}, role = "solid"}
+    if hollow then
+        local ts = S.tstr(t)
+        add_profile_ring(add, S, tile, box, 0, "assets/shell_t" .. ts .. "_corner.stl",
+            function(len) return string.format("assets/shell_t%s_run%g.stl", ts, len) end)
+    else
+        add_profile_ring(add, S, tile, box, 0, "assets/foot_corner.stl",
+            function(len) return string.format("assets/foot_run%g.stl", len) end)
+    end
+end
+
+-- grid == false: one foot around the whole outline instead of one per cell.
+local function add_cells(add, S, tile, cfg, W, D)
+    if cfg.grid == false then
+        add_foot(add, S, tile, {0, 0, W, D}, cfg.hollow, cfg.t)
+        return
+    end
+    local G = cfg.G
     for j = 0, cfg.y - 1 do
         for i = 0, cfg.x - 1 do
-            local cx, cy = S.cell_center(G, i), S.cell_center(G, j)
             if S.is_standard(G) then
-                local file = cfg.hollow and ("assets/cell_hollow_t" .. ts .. ".stl") or "assets/foot_solid.stl"
+                local cx, cy = S.cell_center(G, i), S.cell_center(G, j)
+                local file = cfg.hollow and ("assets/cell_hollow_t" .. S.tstr(cfg.t) .. ".stl") or "assets/foot_solid.stl"
                 add{shape = "stl", file = file, at = {cx, cy, 0}, rot = 0, role = "solid"}
             else
-                -- Centre cube first (it is the unrotated main volume for cell 0,0), then the profile ring.
-                local core = S.cell_half(G) - S.CORNER_MAX_INSET
-                local h = cfg.hollow and cfg.t or S.FOOT_H
-                add{shape = "cube", size = {2 * core, 2 * core, h}, at = {cx - core, cy - core, 0}, role = "solid"}
-                if cfg.hollow then
-                    add_profile_ring(add, S, tile, cell_box(S, G, i, j), 0, "assets/shell_t" .. ts .. "_corner.stl",
-                        function(len) return string.format("assets/shell_t%s_run%g.stl", ts, len) end)
-                else
-                    add_profile_ring(add, S, tile, cell_box(S, G, i, j), 0, "assets/foot_corner.stl",
-                        function(len) return string.format("assets/foot_run%g.stl", len) end)
-                end
+                add_foot(add, S, tile, cell_box(S, G, i, j), cfg.hollow, cfg.t)
             end
         end
     end
@@ -70,7 +82,7 @@ end
 local function add_floor(add, S, cfg, W, D)
     local G, t = cfg.G, cfg.t
     if cfg.hollow then
-        if not S.is_standard(G) then
+        if not S.is_standard(G) and cfg.grid ~= false then
             -- Close the frame between cells: ridge strips on inner grid lines, fillers at cell corners.
             local z, ts = S.FOOT_H, S.tstr(t)
             for k = 1, cfg.x - 1 do
@@ -142,6 +154,16 @@ local function add_lip(add, S, tile, cfg, W, D, top)
         function(len) return string.format("assets/lip_std_run%g.stl", len) end)
 end
 
+-- The bin's bottom: feet or hollow cells plus the floor. Returns the z where the outer walls start.
+-- cfg: G, x, y, hollow, t (read only when hollow), grid (false = one foot for the whole outline).
+function M.bottom(cfg, add)
+    local S = require("gf_spec")
+    local tile = require("gf_tile")
+    local W, D = S.outline(cfg.G, cfg.x), S.outline(cfg.G, cfg.y)
+    add_cells(add, S, tile, cfg, W, D)
+    return add_floor(add, S, cfg, W, D)
+end
+
 function M.build(cfg)
     local S = require("gf_spec")
     local tile = require("gf_tile")
@@ -150,8 +172,7 @@ function M.build(cfg)
     local W, D = S.outline(cfg.G, cfg.x), S.outline(cfg.G, cfg.y)
     local lip_base = cfg.lip == "Standard" and (cfg.height - S.LIP_H) or nil
     local wall_top = lip_base or cfg.height
-    add_cells(add, S, tile, cfg)
-    local base = add_floor(add, S, cfg, W, D)
+    local base = M.bottom(cfg, add)
     add_walls(add, S, tile, cfg, W, D, base, wall_top)
     if lip_base then add_lip(add, S, tile, cfg, W, D, lip_base) end
     return parts
