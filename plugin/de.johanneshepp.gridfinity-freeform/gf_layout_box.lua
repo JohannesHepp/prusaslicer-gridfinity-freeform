@@ -50,11 +50,11 @@ local function add_foot(add, S, tile, box, hollow, t)
         at = {box[1] + inset, box[2] + inset, 0}, role = "solid"}
     if hollow then
         local ts = S.tstr(t)
-        add_profile_ring(add, S, tile, box, 0, "assets/shell_t" .. ts .. "_corner.stl",
-            function(len) return string.format("assets/shell_t%s_run%g.stl", ts, len) end)
+        add_profile_ring(add, S, tile, box, 0, "shell_t" .. ts .. "_corner.stl",
+            function(len) return string.format("shell_t%s_run%g.stl", ts, len) end)
     else
-        add_profile_ring(add, S, tile, box, 0, "assets/foot_corner.stl",
-            function(len) return string.format("assets/foot_run%g.stl", len) end)
+        add_profile_ring(add, S, tile, box, 0, "foot_corner.stl",
+            function(len) return string.format("foot_run%g.stl", len) end)
     end
 end
 
@@ -69,7 +69,7 @@ local function add_cells(add, S, tile, cfg, W, D)
         for i = 0, cfg.x - 1 do
             if S.is_standard(G) then
                 local cx, cy = S.cell_center(G, i), S.cell_center(G, j)
-                local file = cfg.hollow and ("assets/cell_hollow_t" .. S.tstr(cfg.t) .. ".stl") or "assets/foot_solid.stl"
+                local file = cfg.hollow and ("cell_hollow_t" .. S.tstr(cfg.t) .. ".stl") or "foot_solid.stl"
                 add{shape = "stl", file = file, at = {cx, cy, 0}, rot = 0, role = "solid"}
             else
                 add_foot(add, S, tile, cell_box(S, G, i, j), cfg.hollow, cfg.t)
@@ -100,7 +100,7 @@ local function add_floor(add, S, cfg, W, D)
                         local edge_x = math.abs(c.x - S.R) < 1e-6 or math.abs(c.x - (W - S.R)) < 1e-6
                         local edge_y = math.abs(c.y - S.R) < 1e-6 or math.abs(c.y - (D - S.R)) < 1e-6
                         if not (edge_x and edge_y) then
-                            add{shape = "stl", file = "assets/frame_corner_t" .. ts .. ".stl", at = {c.x, c.y, z},
+                            add{shape = "stl", file = "frame_corner_t" .. ts .. ".stl", at = {c.x, c.y, z},
                                 rot = c.rot, role = "solid"}
                         end
                     end
@@ -114,7 +114,7 @@ local function add_floor(add, S, cfg, W, D)
         add{shape = "cube", size = {1, D + 2, h}, at = {-1, -1, S.TRIM_Z}, role = "negative"}
         add{shape = "cube", size = {1, D + 2, h}, at = {W, -1, S.TRIM_Z}, role = "negative"}
         for _, c in ipairs(corners(S, 0, 0, W, D)) do
-            add{shape = "stl", file = "assets/trim_corner.stl", at = {c.x, c.y, S.TRIM_Z}, rot = c.rot,
+            add{shape = "stl", file = "trim_corner.stl", at = {c.x, c.y, S.TRIM_Z}, rot = c.rot,
                 role = "negative"}
         end
         return S.FOOT_H
@@ -142,7 +142,7 @@ local function add_walls(add, S, tile, cfg, W, D, base, top)
     local segs = assert(tile.cover(H, S.TUBE_HEIGHTS, true))
     for _, c in ipairs(corners(S, 0, 0, W, D)) do
         for _, s in ipairs(segs) do
-            add{shape = "stl", file = string.format("assets/tube_t%s_h%g.stl", S.tstr(t), s.len),
+            add{shape = "stl", file = string.format("tube_t%s_h%g.stl", S.tstr(t), s.len),
                 at = {c.x, c.y, base + s.start}, rot = c.rot, role = "solid"}
         end
     end
@@ -150,8 +150,8 @@ end
 
 local function add_lip(add, S, tile, cfg, W, D, top)
     if cfg.lip ~= "Standard" then return end
-    add_profile_ring(add, S, tile, {0, 0, W, D}, top, "assets/lip_std_corner.stl",
-        function(len) return string.format("assets/lip_std_run%g.stl", len) end)
+    add_profile_ring(add, S, tile, {0, 0, W, D}, top, "lip_std_corner.stl",
+        function(len) return string.format("lip_std_run%g.stl", len) end)
 end
 
 -- The bin's bottom: feet or hollow cells plus the floor. Returns the z where the outer walls start.

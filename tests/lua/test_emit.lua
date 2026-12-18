@@ -3,9 +3,9 @@ local fake = require("fake_api")
 local emit = require("gf_emit")
 
 local parts = {
-    {shape = "stl", file = "assets/a.stl", at = {1, 2, 0}, rot = 0, role = "solid"},
-    {shape = "stl", file = "assets/a.stl", at = {5, 2, 0}, rot = 0, role = "solid"},
-    {shape = "stl", file = "assets/a.stl", at = {9, 2, 0}, rot = 90, role = "solid"},
+    {shape = "stl", file = "a.stl", at = {1, 2, 0}, rot = 0, role = "solid"},
+    {shape = "stl", file = "a.stl", at = {5, 2, 0}, rot = 0, role = "solid"},
+    {shape = "stl", file = "a.stl", at = {9, 2, 0}, rot = 90, role = "solid"},
     {shape = "cube", size = {1, 2, 3}, at = {0, 0, 4}, role = "solid"},
     {shape = "cylinder", r = 3.1, h = 2.11, at = {7, 7, -0.01}, role = "negative"},
 }

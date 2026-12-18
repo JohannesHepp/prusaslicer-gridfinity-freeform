@@ -15,7 +15,7 @@ local function count(parts, pred)
     return n
 end
 
-local function with_file(name) return function(p) return p.file == "assets/" .. name end end
+local function with_file(name) return function(p) return p.file == name end end
 local function file_has(s) return function(p) return p.file ~= nil and p.file:find(s, 1, true) ~= nil end end
 
 local function same(a, b, where)
@@ -42,7 +42,7 @@ end
 local function run_span(parts, rot, along)
     local lo, hi = math.huge, -math.huge
     for _, p in ipairs(parts) do
-        local len = p.file and p.file:match("^assets/foot_run([%d.]+)%.stl$")
+        local len = p.file and p.file:match("^foot_run([%d.]+)%.stl$")
         if len and p.rot == rot then
             local s = p.at[along]
             lo, hi = math.min(lo, s), math.max(hi, s + tonumber(len))

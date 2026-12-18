@@ -21,7 +21,7 @@ local function kind(p)
         if p.role == "negative" then return "strip" end
         return p.size[3] < 4.6 and "seam" or "pad"
     end
-    return (p.file:gsub("^assets/plate_", ""):gsub("[%d.]*%.?stl$", ""))
+    return (p.file:gsub("^plate_", ""):gsub("[%d.]*%.?stl$", ""))
 end
 
 local function counts(parts)
