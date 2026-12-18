@@ -15,10 +15,11 @@ Gridfinity bins, lids and baseplates in any grid size, generated right on the pl
 
 1. Open **Plugins → Gridfinity Freeform** and choose **Box**, **Lid** or **Baseplate**.
 2. Set the size and options, then press **Run**.
-3. The piece appears on the plate under the name you gave it. Slice and print.
+3. The piece appears on the plate. Slice and print.
 
 ## Good to know
 
 - Needs PrusaSlicer 3.0.0-alpha15 or later.
+- The Name field has no effect yet: PrusaSlicer doesn't let plugins name the objects they add.
 - Lid labels use fonts that ship with macOS and Windows (Arial, Georgia, Impact and more). A font that isn't installed falls back to PrusaSlicer's default.
 - If a setting is invalid, nothing is added. PrusaSlicer shows plugin errors only in the terminal it was started from.
