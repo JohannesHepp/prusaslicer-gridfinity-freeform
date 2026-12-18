@@ -65,3 +65,65 @@ T.test("emit: name key omitted when empty", function()
     emit.emit(api, fake.VolumeType, parts, 1, "")
     T.eq(log.added.name, nil)
 end)
+
+-- Text ----------------------------------------------------------------------------------------------
+
+local function base(over)
+    local text = {shape = "text", role = "solid", text = "AB", font = "Impact", bold = false, letter_h = 7,
+                  depth = 1, center = {50, 20}, z = 7, fit = {3, 3, 97, 37}}
+    for k, v in pairs(over or {}) do text[k] = v end
+    return {{shape = "cube", size = {100, 40, 7}, at = {0, 0, 0}, role = "solid"}, text}
+end
+
+T.test("emit: text is measured, sized and centred", function()
+    local api, log = fake.new()
+    emit.emit(api, fake.VolumeType, base(), 1, nil)
+    T.eq(log.emboss[1].text, "H"); T.eq(log.emboss[1].line_height, 10); T.eq(log.emboss[1].font.family, "Impact")
+    T.near(log.emboss[2].line_height, 10); T.eq(log.emboss[2].depth, 1)   -- letter_h 7 = H height at 10
+    local v = log.added.other_volumes[#log.added.other_volumes]
+    -- bounds x 1..11, y -2..5: centre (6, 1.5) moves to (50, 20); z min 0 moves to 7
+    T.near(v.translate.x, 44); T.near(v.translate.y, 18.5); T.near(v.translate.z, 7); T.eq(v.type, nil)
+end)
+
+T.test("emit: letter height scales the line height", function()
+    local api, log = fake.new()
+    emit.emit(api, fake.VolumeType, base({letter_h = 14}), 1, nil)
+    T.near(log.emboss[2].line_height, 20)
+end)
+
+T.test("emit: bold adds eight offset copies of the same mesh", function()
+    local api, log = fake.new()
+    emit.emit(api, fake.VolumeType, base({bold = true}), 1, nil)
+    local vs = log.added.other_volumes; T.eq(#vs, 9)
+    local r = 0.015 * 7
+    T.near(vs[1].translate.x, 44); T.near(vs[1].translate.y, 18.5)         -- original first
+    T.near(vs[2].translate.x - 44, r); T.near(vs[2].translate.y, 18.5)     -- 0°
+    T.near(vs[4].translate.x, 44); T.near(vs[4].translate.y - 18.5, r)     -- 90°
+    T.truthy(vs[9].mesh == vs[1].mesh, "copies share the mesh")
+end)
+
+T.test("emit: blank text raises instead of adding an empty volume", function()
+    local api, log = fake.new()
+    local ok, err = pcall(emit.emit, api, fake.VolumeType, base({text = "  "}), 1, nil)
+    T.eq(ok, false); T.eq(err, "Text has no printable letters"); T.eq(log.added, nil)
+end)
+
+T.test("emit: text wider than the fit box is rejected", function()
+    local api, log = fake.new()
+    local ok, err = pcall(emit.emit, api, fake.VolumeType, base({text = string.rep("W", 30)}), 1, nil)
+    T.eq(ok, false); T.eq(err, "Text is 150.0 × 7.0 mm but the lid has room for 94.0 × 34.0 mm")
+    T.eq(log.added, nil)
+end)
+
+T.test("emit: bold growth counts toward the fit", function()
+    local regular = pcall(emit.emit, (fake.new()), fake.VolumeType,
+        base({text = string.rep("W", 18), fit = {0, 0, 90, 37}}), 1, nil)
+    local bold = pcall(emit.emit, (fake.new()), fake.VolumeType,
+        base({text = string.rep("W", 18), bold = true, fit = {0, 0, 90, 37}}), 1, nil)
+    T.eq(regular, true); T.eq(bold, false)  -- 90 mm wide fits exactly; + 2 × 0.105 does not
+end)
+
+T.test("emit: a text part cannot be the main volume", function()
+    local ok = pcall(emit.emit, (fake.new()), fake.VolumeType, {base()[2]}, 1, nil)
+    T.eq(ok, false)
+end)
