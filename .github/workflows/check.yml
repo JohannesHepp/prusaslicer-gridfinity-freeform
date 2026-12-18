@@ -21,6 +21,8 @@ jobs:
       - name: Throwaway signing key
         run: |
           openssl genpkey -algorithm RSA -out "$RUNNER_TEMP/key.pem" -pkeyopt rsa_keygen_bits:2048
+          # Mask every line so even this throwaway key never shows up in the log.
+          grep -v -- '-----' "$RUNNER_TEMP/key.pem" | while read -r line; do echo "::add-mask::$line"; done
           { echo 'KEY<<EOF'; cat "$RUNNER_TEMP/key.pem"; echo 'EOF'; } >> "$GITHUB_ENV"
       - id: bundle
         uses: prusa3d/plugin-marketplace-publish@af28ea3033e3cefa10be548fbaff73b7d965e427 # v1
