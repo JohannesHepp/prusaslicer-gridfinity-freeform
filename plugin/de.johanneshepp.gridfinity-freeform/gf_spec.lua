@@ -35,6 +35,18 @@ S.SIZE_MODES = {
     {id = "cut", label = "Custom size, cut: partial cells fill the rest"},
 }
 
+-- Lid
+S.DEFAULT_LID_NAME = "Gridfinity lid"
+-- Entries of the lid's dropdowns; lid.lua repeats the labels (no require at scan time).
+S.LID_BOTTOMS = {
+    {id = "filled", label = "Filled bottom"},
+    {id = "hollow", label = "Hollow bottom (saves material)"},
+}
+S.LID_GRIDS = {
+    {id = "grid", label = "With grid: one foot per cell"},
+    {id = "whole", label = "Without grid: one foot for the whole lid"},
+}
+
 function S.tstr(t) return string.format("%.1f", t) end
 function S.is_standard(G) return math.abs(G - S.STANDARD_GRID) < 1e-9 end
 function S.cell_half(G) return G / 2 - S.CLEAR end

@@ -186,3 +186,74 @@ end)
 T.test("baseplate: all problems are reported together", function()
     rejects({grid_size = 10, size_mode = PAD}, "Grid size", "Total width must be filled in", "Total depth must be filled in")
 end)
+
+-- Lid ---------------------------------------------------------------------------------------------
+
+local LS = require("gf_spec")
+local BOTTOMS, GRIDS = LS.LID_BOTTOMS or {{}, {}}, LS.LID_GRIDS or {{}, {}}
+
+local function lid_opts(over)
+    local o = {name = "Gridfinity lid", grid_size = 42.0, x_units = 2, y_units = 2, bottom = BOTTOMS[1].label,
+               wall = 1.5, grid = GRIDS[1].label}
+    for k, v in pairs(over or {}) do
+        if v == NIL then o[k] = nil else o[k] = v end
+    end
+    return o
+end
+
+local function lid_rejects(over, ...)
+    local _, e = V.lid(lid_opts(over))
+    local want = {...}
+    T.eq(#e, #want, "errors: " .. table.concat(e, " | "))
+    for _, w in ipairs(want) do T.contains(e, w) end
+end
+
+T.test("lid: dropdown entries have the agreed texts", function()
+    T.eq(BOTTOMS[1].label, "Filled bottom"); T.eq(BOTTOMS[2].label, "Hollow bottom (saves material)")
+    T.eq(GRIDS[1].label, "With grid: one foot per cell")
+    T.eq(GRIDS[2].label, "Without grid: one foot for the whole lid")
+end)
+
+T.test("lid: defaults are accepted", function()
+    local cfg, e = V.lid(lid_opts())
+    T.eq(#e, 0, table.concat(e, " | "))
+    T.eq(cfg.name, "Gridfinity lid"); T.eq(cfg.G, 42.0); T.eq(cfg.x, 2); T.eq(cfg.y, 2)
+    T.eq(cfg.hollow, false); T.eq(cfg.grid, true); T.eq(cfg.t, nil)
+end)
+
+T.test("lid: entry 2 of each dropdown", function()
+    local cfg, e = V.lid(lid_opts({bottom = BOTTOMS[2].label, grid = GRIDS[2].label}))
+    T.eq(#e, 0, table.concat(e, " | "))
+    T.eq(cfg.hollow, true); T.near(cfg.t, 1.5); T.eq(cfg.grid, false)
+end)
+
+T.test("lid: missing dropdowns mean entry 1", function()
+    local cfg, e = V.lid(lid_opts({bottom = NIL, grid = NIL}))
+    T.eq(#e, 0, table.concat(e, " | "))
+    T.eq(cfg.hollow, false); T.eq(cfg.grid, true)
+end)
+
+T.test("lid: unknown dropdown values are rejected", function()
+    lid_rejects({bottom = "Hollow"}, "Unknown bottom choice")
+    lid_rejects({grid = "No grid"}, "Unknown grid choice")
+end)
+
+T.test("lid: wall is ignored when filled", function()
+    lid_rejects({wall = 5.0})
+    lid_rejects({wall = NIL})
+end)
+
+T.test("lid: wall is checked when hollow", function()
+    lid_rejects({bottom = BOTTOMS[2].label, wall = 5.0}, "Wall thickness must be from 0.8 to 2.0 mm")
+    lid_rejects({bottom = BOTTOMS[2].label, wall = 1.55}, "Wall thickness must be in 0.1 mm steps")
+end)
+
+T.test("lid: empty name falls back to the default", function()
+    local cfg = V.lid(lid_opts({name = "  "}))
+    T.eq(cfg.name, "Gridfinity lid")
+end)
+
+T.test("lid: all problems are reported together", function()
+    lid_rejects({grid_size = 10, x_units = 0, bottom = BOTTOMS[2].label, wall = 3},
+        "Grid size", "Width must be a whole number from 1 to 10", "Wall thickness must be from 0.8 to 2.0 mm")
+end)

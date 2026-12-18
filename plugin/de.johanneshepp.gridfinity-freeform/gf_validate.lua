@@ -31,6 +31,35 @@ local function checked_grid(v, S, errors)
     return nil
 end
 
+-- Returns the wall thickness rounded to its 0.1 mm step, or nil (plus an error).
+local function checked_wall(w, S, errors)
+    if type(w) ~= "number" or w ~= w or w < 0.8 - 1e-6 or w > 2.0 + 1e-6 then
+        add(errors, "Wall thickness must be from 0.8 to 2.0 mm")
+        return nil
+    end
+    local r = math.floor(w * 10 + 0.5) / 10
+    if math.abs(w - r) > 1e-6 then
+        add(errors, "Wall thickness must be in 0.1 mm steps (e.g. 1.5)")
+        return nil
+    end
+    local found = false
+    for _, t in ipairs(S.THICKNESSES) do
+        if t == S.tstr(r) then found = true end
+    end
+    assert(found, "no asset for wall thickness " .. r)
+    return r
+end
+
+-- The id of the dropdown entry whose label is v; a missing value means entry 1.
+local function choice(v, entries, label, errors)
+    if v == nil then return entries[1].id end
+    for _, c in ipairs(entries) do
+        if v == c.label then return c.id end
+    end
+    add(errors, "Unknown %s choice", label)
+    return nil
+end
+
 function M.box(opts)
     local S = require("gf_spec")
     local e, cfg = {}, {}
@@ -57,22 +86,7 @@ function M.box(opts)
     cfg.height = h
     if type(opts.hollow) ~= "boolean" then add(e, "Hollow bottom must be true or false") end
     cfg.hollow = opts.hollow == true
-    local w = opts.wall
-    if type(w) ~= "number" or w ~= w or w < 0.8 - 1e-6 or w > 2.0 + 1e-6 then
-        add(e, "Wall thickness must be from 0.8 to 2.0 mm")
-    else
-        local r = math.floor(w * 10 + 0.5) / 10
-        if math.abs(w - r) > 1e-6 then
-            add(e, "Wall thickness must be in 0.1 mm steps (e.g. 1.5)")
-        else
-            cfg.t = r
-            local found = false
-            for _, t in ipairs(S.THICKNESSES) do
-                if t == S.tstr(r) then found = true end
-            end
-            assert(found, "no asset for wall thickness " .. r)
-        end
-    end
+    cfg.t = checked_wall(opts.wall, S, e)
     cfg.lip = opts.lip and "Standard" or "None"
     return cfg, e
 end
@@ -128,6 +142,20 @@ function M.baseplate(opts)
         cfg.x = custom_axis(S, cfg.G, opts.total_x, ax, "Total width", e)
         cfg.y = custom_axis(S, cfg.G, opts.total_y, ay, "Total depth", e)
     end
+    return cfg, e
+end
+
+function M.lid(opts)
+    local S = require("gf_spec")
+    local e, cfg = {}, {}
+    cfg.name = checked_name(opts.name, S.DEFAULT_LID_NAME, e)
+    cfg.G = checked_grid(opts.grid_size, S, e)
+    cfg.x = whole(opts.x_units, 1, S.MAX_CELLS, "Width", e)
+    cfg.y = whole(opts.y_units, 1, S.MAX_CELLS, "Depth", e)
+    cfg.hollow = choice(opts.bottom, S.LID_BOTTOMS, "bottom", e) == "hollow"
+    cfg.grid = choice(opts.grid, S.LID_GRIDS, "grid", e) ~= "whole"
+    -- Only a hollow lid uses the wall: the dialog can't hide the field for a filled one.
+    if cfg.hollow then cfg.t = checked_wall(opts.wall, S, e) end
     return cfg, e
 end
 
