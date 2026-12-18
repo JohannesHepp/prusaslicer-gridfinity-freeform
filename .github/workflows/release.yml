@@ -1,17 +1,118 @@
 name: Release
-# Push a tag v<version> (matching "version" in manifest.json) to test, build, sign and
-# publish the plugin to the Prusa Plugin Marketplace. A tag with a suffix, such as
-# v0.2.0-beta.1, becomes a GitHub pre-release and goes to the marketplace's beta channel.
+# Two ways to release:
+#
+# - Actions -> Release -> Run workflow: choose patch, minor or major. The workflow raises
+#   "version" in manifest.json, runs the tests, commits "release: <version>" to main, tags it
+#   v<version> and publishes. With "beta" ticked the new version is <version>-beta.1; on a
+#   beta it counts up (-beta.2), and running again without "beta" releases that version.
+#   "dry run" only shows the next version and runs the tests.
+# - Push a tag v<version> yourself, matching "version" in manifest.json.
+#
+# A version with a suffix, such as 1.1.0-beta.1, becomes a GitHub pre-release and goes to the
+# marketplace's beta channel. Publishing waits for approval in the release environment.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version part to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      beta:
+        description: Beta release
+        type: boolean
+        default: false
+      dry-run:
+        description: Dry run (show the next version and run the tests, change nothing)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: release
   cancel-in-progress: false
+env:
+  MANIFEST: plugin/de.johanneshepp.gridfinity-freeform/manifest.json
 jobs:
+  bump:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the release commit and tag
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::run the release from main, not $GITHUB_REF_NAME"
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          BETA: ${{ inputs.beta }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, re
+
+          path = os.environ["MANIFEST"]
+          text = open(path).read()
+          current = json.loads(text)["version"]
+          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?", current)
+          if not m:
+              raise SystemExit(f"::error::cannot raise version {current}")
+          major, minor, patch = map(int, m.group(1, 2, 3))
+          beta_no, beta = m.group(4), os.environ["BETA"] == "true"
+          if beta_no is not None:
+              # On a beta: count the beta up, or release that version.
+              new = f"{major}.{minor}.{patch}" + (f"-beta.{int(beta_no) + 1}" if beta else "")
+          else:
+              bump = os.environ["BUMP"]
+              if bump == "major":
+                  major, minor, patch = major + 1, 0, 0
+              elif bump == "minor":
+                  minor, patch = minor + 1, 0
+              else:
+                  patch += 1
+              new = f"{major}.{minor}.{patch}" + ("-beta.1" if beta else "")
+          text = re.sub(r'("version":\s*")[^"]*(")', rf"\g<1>{new}\g<2>", text, count=1)
+          open(path, "w").write(text)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"version={new}\ntag=v{new}\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(f"{current} -> {new}\n")
+          print(f"{current} -> {new}")
+          EOF
+      - name: Tag is new
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::error::tag $TAG already exists"
+            exit 1
+          fi
+      - name: Install Lua 5.4
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
+      - name: Tests
+        run: LUA=lua5.4 scripts/test.sh
+      - name: Commit and tag
+        if: ${{ !inputs.dry-run }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "release: $VERSION" -- "$MANIFEST"
+          git tag -a "$TAG" -m "Gridfinity Freeform $VERSION"
+          git push --atomic origin HEAD:main "refs/tags/$TAG"
+
   test:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -21,23 +122,28 @@ jobs:
         run: LUA=lua5.4 scripts/test.sh
       - name: Tag matches manifest version
         run: |
-          version=$(python3 -c 'import json; print(json.load(open("plugin/de.johanneshepp.gridfinity-freeform/manifest.json"))["version"])')
+          version=$(python3 -c 'import json, os; print(json.load(open(os.environ["MANIFEST"]))["version"])')
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match manifest version $version (expected v$version)"
             exit 1
           fi
 
   publish:
-    needs: test
+    needs: [bump, test]
+    if: ${{ !failure() && !cancelled() && !inputs.dry-run }}
     runs-on: ubuntu-latest
     # The signing key lives only in this environment, which waits for approval
-    # and accepts only v* tags.
+    # and accepts only v* tags and main.
     environment: release
     permissions:
       contents: write   # create the GitHub release
       id-token: write   # trusted publishing: the run proves its identity with an OIDC token
+    env:
+      TAG: ${{ needs.bump.outputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - name: Bundle
         run: scripts/bundle.sh
       - name: GitHub release
@@ -45,14 +151,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          case "$GITHUB_REF_NAME" in
+          case "$TAG" in
             *-*) prerelease=--prerelease; echo "channel=beta" >> "$GITHUB_OUTPUT" ;;
             *)   prerelease=;             echo "channel=stable" >> "$GITHUB_OUTPUT" ;;
           esac
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
-              --title "Gridfinity Freeform ${GITHUB_REF_NAME#v}" $prerelease
-          gh release view "$GITHUB_REF_NAME" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --generate-notes \
+              --title "$TAG" $prerelease
+          gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/notes.md"
           { echo 'notes<<EOF_NOTES'; cat "$RUNNER_TEMP/notes.md"; echo 'EOF_NOTES'; } >> "$GITHUB_OUTPUT"
       - id: publish
         uses: prusa3d/plugin-marketplace-publish@af28ea3033e3cefa10be548fbaff73b7d965e427 # v1
@@ -64,7 +170,7 @@ jobs:
       - name: Attach the signed bundle to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" "${{ steps.publish.outputs.bundle }}" --clobber
+        run: gh release upload "$TAG" "${{ steps.publish.outputs.bundle }}" --clobber
       - name: Summary
         env:
           PLUGIN_ID: ${{ steps.publish.outputs.plugin-id }}
