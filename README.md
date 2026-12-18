@@ -45,10 +45,6 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
     scripts/test.sh       # Python + Lua tests (needs `brew install lua@5.4`; PrusaSlicer embeds Lua 5.4)
     scripts/dev-link.sh   # build STL assets and link the plugin into PrusaSlicer3-dev; then Plugins → Rescan
 
-## In PrusaSlicer
-
-![The generated pieces on a Prusa XL bed in PrusaSlicer 3](docs/images/prusaslicer.jpg)
-
 ## License
 
 [MIT](LICENSE)
