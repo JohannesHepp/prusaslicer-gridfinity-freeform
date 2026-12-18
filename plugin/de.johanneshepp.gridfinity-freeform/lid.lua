@@ -21,6 +21,17 @@ info = {
         {name = "wall", label = "Wall 0.8–2.0 (mm)\u{2009}\u{2009}\u{2009}", type = "float", default = 1.5},
         {name = "grid", label = "Grid", type = "combobox", default = "With grid: one foot per cell",
             allowed_values = {"With grid: one foot per cell", "Without grid: one foot for the whole lid"}},
+        -- Optional raised label, centred on the lid. Entries repeat LID_FONTS and LID_WEIGHTS.
+        {name = "text", label = "Text\u{2003}\u{2003}\u{2003}\u{2003}\u{2003}\u{2003}\u{2002}\u{2009}\u{2009}\u{200A}",
+            type = "string", default = ""},
+        {name = "font", label = "Font", type = "combobox", default = "Font: Arial",
+            allowed_values = {"Font: Arial", "Font: Arial Black", "Font: Times New Roman", "Font: Courier New",
+                "Font: Georgia", "Font: Verdana", "Font: Trebuchet MS", "Font: Impact", "Font: Comic Sans MS",
+                "Font: Tahoma"}},
+        {name = "weight", label = "Weight", type = "combobox", default = "Regular text",
+            allowed_values = {"Regular text", "Bold text (thickened)"}},
+        {name = "letter_h", label = "Letter height (mm)\u{2009}\u{2009}\u{200A}", type = "float", default = 8.0},
+        {name = "text_h", label = "Text height (mm)\u{2003}\u{200A}", type = "float", default = 1.0},
     },
 }
 
@@ -31,5 +42,7 @@ function execute(opts)
         error("Gridfinity Lid: " .. table.concat(errors, "; "), 0)
     end
     local parts = require("gf_layout_lid").build(cfg)
-    require("gf_emit").emit(api, VolumeType, parts, spec.ROT_SIGN, cfg.name)
+    -- emit measures the text and may reject it (empty, too large) before touching the project.
+    local ok, err = pcall(require("gf_emit").emit, api, VolumeType, parts, spec.ROT_SIGN, cfg.name)
+    if not ok then error("Gridfinity Lid: " .. tostring(err), 0) end
 end

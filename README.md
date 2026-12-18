@@ -27,6 +27,11 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
 - **Filled** (7 mm, flat top) or **hollow** (a shell of the chosen wall thickness, open on top).
 - **With grid**: a foot per cell, so it also sits on a baseplate. **Without grid**: one foot around the whole
   lid with the same stepped edge.
+- Optional **raised text label**, centred on the lid: on the top of a filled lid, or on the floor of a hollow
+  lid without grid. Fonts: Arial, Arial Black, Times New Roman, Courier New, Georgia, Verdana, Trebuchet MS,
+  Impact, Comic Sans MS, Tahoma (shipped with macOS and Windows; a font that isn't installed silently falls
+  back to PrusaSlicer's default). **Bold** thickens any font. Letter height (capital letters) 3–40 mm, text
+  height 0.2–5 mm. The text is a separate part, so it can be printed in another filament.
 
 ## Development
 
