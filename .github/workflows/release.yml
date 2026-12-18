@@ -1,0 +1,73 @@
+name: Release
+# Push a tag v<version> (matching "version" in manifest.json) to test, build, sign and
+# publish the plugin to the Prusa Plugin Marketplace. A tag with a suffix, such as
+# v0.2.0-beta.1, becomes a GitHub pre-release and goes to the marketplace's beta channel.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install Lua 5.4
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
+      - name: Tests
+        run: LUA=lua5.4 scripts/test.sh
+      - name: Tag matches manifest version
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("plugin/de.johanneshepp.gridfinity-freeform/manifest.json"))["version"])')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match manifest version $version (expected v$version)"
+            exit 1
+          fi
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    # The signing key lives only in this environment, which waits for approval
+    # and accepts only v* tags.
+    environment: release
+    permissions:
+      contents: write   # create the GitHub release
+      id-token: write   # trusted publishing: the run proves its identity with an OIDC token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Bundle
+        run: scripts/bundle.sh
+      - name: GitHub release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) prerelease=--prerelease; echo "channel=beta" >> "$GITHUB_OUTPUT" ;;
+            *)   prerelease=;             echo "channel=stable" >> "$GITHUB_OUTPUT" ;;
+          esac
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+              --title "Gridfinity Freeform ${GITHUB_REF_NAME#v}" $prerelease
+          gh release view "$GITHUB_REF_NAME" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          { echo 'notes<<EOF_NOTES'; cat "$RUNNER_TEMP/notes.md"; echo 'EOF_NOTES'; } >> "$GITHUB_OUTPUT"
+      - id: publish
+        uses: prusa3d/plugin-marketplace-publish@af28ea3033e3cefa10be548fbaff73b7d965e427 # v1
+        with:
+          path: plugin/de.johanneshepp.gridfinity-freeform
+          private-key: ${{ secrets.PRUSA_SLICER_PLUGIN_MARKETPLACE_SIGNING_KEY }}
+          channel: ${{ steps.release.outputs.channel }}
+          changelog: ${{ steps.release.outputs.notes }}
+      - name: Attach the signed bundle to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "${{ steps.publish.outputs.bundle }}" --clobber
+      - name: Summary
+        env:
+          PLUGIN_ID: ${{ steps.publish.outputs.plugin-id }}
+          VERSION: ${{ steps.publish.outputs.version }}
+          URL: ${{ steps.publish.outputs.url }}
+        run: echo "Submitted $PLUGIN_ID $VERSION for review - $URL" >> "$GITHUB_STEP_SUMMARY"

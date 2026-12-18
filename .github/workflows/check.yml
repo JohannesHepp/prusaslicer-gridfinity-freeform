@@ -1,0 +1,33 @@
+name: Check
+# Runs the tests and builds and signs the bundle with a throwaway key on every
+# push and pull request, without uploading it, so a broken release shows up early.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install Lua 5.4
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
+      - name: Tests
+        run: LUA=lua5.4 scripts/test.sh
+      - name: Bundle
+        run: scripts/bundle.sh
+      - name: Throwaway signing key
+        run: |
+          openssl genpkey -algorithm RSA -out "$RUNNER_TEMP/key.pem" -pkeyopt rsa_keygen_bits:2048
+          { echo 'KEY<<EOF'; cat "$RUNNER_TEMP/key.pem"; echo 'EOF'; } >> "$GITHUB_ENV"
+      - id: bundle
+        uses: prusa3d/plugin-marketplace-publish@af28ea3033e3cefa10be548fbaff73b7d965e427 # v1
+        with:
+          path: plugin/de.johanneshepp.gridfinity-freeform
+          private-key: ${{ env.KEY }}
+          dry-run: 'true'
+          check-version: 'false'
+      - name: Bundle contents
+        run: unzip -l "${{ steps.bundle.outputs.bundle }}" | tail -5
