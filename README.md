@@ -5,6 +5,9 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
 
 ![Gridfinity Freeform: bins, a lid, baseplates and labelled lids generated in PrusaSlicer](docs/images/hero.jpg)
 
+Made by [Johannes Hepp](https://johanneshepp.de) · more models on
+[Printables](https://www.printables.com/@Johannes_8189)
+
 <a href="https://buymeacoffee.com/johanneshepp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
 
 ## Box
