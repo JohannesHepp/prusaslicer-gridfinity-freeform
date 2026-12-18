@@ -31,7 +31,8 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
   lid without grid. Fonts: Arial, Arial Black, Times New Roman, Courier New, Georgia, Verdana, Trebuchet MS,
   Impact, Comic Sans MS, Tahoma (shipped with macOS and Windows; a font that isn't installed silently falls
   back to PrusaSlicer's default). **Bold** thickens any font. Letter height (capital letters) 3–40 mm, text
-  height 0.2–5 mm. The text is a separate part, so it can be printed in another filament.
+  height 0.2–5 mm. The text is a separate part, so it can be printed in another filament; bold text is
+  the text plus 8 slightly shifted copies (the last 9 volumes of the lid): give all of them the other filament.
 
 ## Development
 
