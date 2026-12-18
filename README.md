@@ -3,9 +3,13 @@
 A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
 **Plugins → Gridfinity Freeform**.
 
+![Gridfinity bins, a lid, baseplates and labelled lids generated in PrusaSlicer](docs/images/hero.jpg)
+
 <a href="https://buymeacoffee.com/johanneshepp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
 
 ## Box
+
+![The Gridfinity Box dialog in PrusaSlicer](docs/images/box-dialog.jpg)
 
 - **Any grid size**: the standard 42 mm or anything from 20 to 100 mm (e.g. 36 × 36).
 - **Hollow bottom**: the feet become a uniform shell (same thickness as the outer wall), saving a lot of filament.
