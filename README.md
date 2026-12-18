@@ -1,6 +1,6 @@
 # Gridfinity Freeform
 
-A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins and baseplates right on the plate via
+A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
 **Plugins → Gridfinity Freeform**.
 
 ## Box
@@ -19,6 +19,14 @@ A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bin
 - **Align X / Y** place the grid within a custom size: -1 left/front, 0 centred, 1 right/back.
 - A custom size needs both totals. If a setting is invalid, nothing is added: PrusaSlicer 3.0.0-alpha15 shows
   plugin errors only in the terminal it was started from.
+
+## Lid
+
+- The bottom of a box without walls or lip: it drops into the stacking lip of a box with the same grid size
+  and units.
+- **Filled** (7 mm, flat top) or **hollow** (a shell of the chosen wall thickness, open on top).
+- **With grid**: a foot per cell, so it also sits on a baseplate. **Without grid**: one foot around the whole
+  lid with the same stepped edge.
 
 ## Development
 

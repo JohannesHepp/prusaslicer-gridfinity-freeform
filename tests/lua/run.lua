@@ -10,6 +10,7 @@ local suites = {
     "test_emit",
     "test_box_command",
     "test_baseplate_command",
+    "test_lid_command",
 }
 for _, name in ipairs(suites) do
     local ok, err = pcall(require, name)
