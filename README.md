@@ -12,8 +12,6 @@ Made by [Johannes Hepp](https://johanneshepp.de) · more models on
 
 ## Box
 
-![The Gridfinity Box dialog in PrusaSlicer](docs/images/box-dialog.jpg)
-
 - **Any grid size**: the standard 42 mm or anything from 20 to 100 mm (e.g. 36 × 36).
 - **Hollow bottom**: the feet become a uniform shell (same thickness as the outer wall), saving a lot of filament.
 - Stacking lip (checkbox).
