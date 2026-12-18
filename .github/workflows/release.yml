@@ -2,10 +2,12 @@ name: Release
 # Two ways to release:
 #
 # - Actions -> Release -> Run workflow: choose patch, minor or major. The workflow raises
-#   "version" in manifest.json, runs the tests, commits "release: <version>" to main, tags it
-#   v<version> and publishes. With "beta" ticked the new version is <version>-beta.1; on a
-#   beta it counts up (-beta.2), and running again without "beta" releases that version.
-#   "dry run" only shows the next version and runs the tests.
+#   "version" in manifest.json, runs the tests, commits "release: <version>" to main and pushes
+#   the tag v<version>, which starts the release below. With "beta" ticked the new version is
+#   <version>-beta.1; on a beta it counts up (-beta.2), and running again without "beta"
+#   releases that version. "dry run" only shows the next version and runs the tests.
+#   It pushes with a deploy key (secret RELEASE_DEPLOY_KEY in the version-bump environment,
+#   main only) because the rules on main and v* tags let only admins and that key through.
 # - Push a tag v<version> yourself, matching "version" in manifest.json.
 #
 # A version with a suffix, such as 1.1.0-beta.1, becomes a GitHub pre-release and goes to the
@@ -39,10 +41,8 @@ jobs:
   bump:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write   # push the release commit and tag
-    outputs:
-      tag: ${{ steps.version.outputs.tag }}
+    # Holds the deploy key; accepts only main.
+    environment: version-bump
     steps:
       - name: Only from main
         if: github.ref != 'refs/heads/main'
@@ -50,6 +50,8 @@ jobs:
           echo "::error::run the release from main, not $GITHUB_REF_NAME"
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - name: Next version
         id: version
         env:
@@ -129,21 +131,18 @@ jobs:
           fi
 
   publish:
-    needs: [bump, test]
-    if: ${{ !failure() && !cancelled() && !inputs.dry-run }}
+    needs: test
     runs-on: ubuntu-latest
     # The signing key lives only in this environment, which waits for approval
-    # and accepts only v* tags and main.
+    # and accepts only v* tags.
     environment: release
     permissions:
       contents: write   # create the GitHub release
       id-token: write   # trusted publishing: the run proves its identity with an OIDC token
     env:
-      TAG: ${{ needs.bump.outputs.tag || github.ref_name }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: refs/tags/${{ env.TAG }}
       - name: Bundle
         run: scripts/bundle.sh
       - name: GitHub release
