@@ -194,7 +194,8 @@ local BOTTOMS, GRIDS = LS.LID_BOTTOMS or {{}, {}}, LS.LID_GRIDS or {{}, {}}
 
 local function lid_opts(over)
     local o = {name = "Gridfinity lid", grid_size = 42.0, x_units = 2, y_units = 2, bottom = BOTTOMS[1].label,
-               wall = 1.5, grid = GRIDS[1].label}
+               wall = 1.5, grid = GRIDS[1].label, text = "", font = (LS.LID_FONTS or {{}})[1].label,
+               weight = (LS.LID_WEIGHTS or {{}})[1].label, letter_h = 8, text_h = 1}
     for k, v in pairs(over or {}) do
         if v == NIL then o[k] = nil else o[k] = v end
     end
@@ -256,4 +257,53 @@ end)
 T.test("lid: all problems are reported together", function()
     lid_rejects({grid_size = 10, x_units = 0, bottom = BOTTOMS[2].label, wall = 3},
         "Grid size", "Width must be a whole number from 1 to 10", "Wall thickness must be from 0.8 to 2.0 mm")
+end)
+
+-- Lid text ----------------------------------------------------------------------------------------
+
+T.test("lid text: font and weight entries have the agreed texts", function()
+    local fams = {"Arial", "Arial Black", "Times New Roman", "Courier New", "Georgia", "Verdana",
+                  "Trebuchet MS", "Impact", "Comic Sans MS", "Tahoma"}
+    T.eq(#LS.LID_FONTS, #fams)
+    for i, f in ipairs(fams) do T.eq(LS.LID_FONTS[i].id, f); T.eq(LS.LID_FONTS[i].label, "Font: " .. f) end
+    T.eq(LS.LID_WEIGHTS[1].label, "Regular text"); T.eq(LS.LID_WEIGHTS[2].label, "Bold text (thickened)")
+end)
+
+T.test("lid text: empty or blank text means no text and skips the text checks", function()
+    for _, s in ipairs({"", "   ", NIL}) do
+        local cfg, e = V.lid(lid_opts({text = s, letter_h = 0, text_h = 99, font = "x"}))
+        T.eq(#e, 0, table.concat(e, " | ")); T.eq(cfg.text, nil); T.eq(cfg.font, nil)
+    end
+end)
+
+T.test("lid text: accepted text is trimmed and carries its settings", function()
+    local cfg, e = V.lid(lid_opts({text = "  Screws M3 ", font = LS.LID_FONTS[8].label,
+                                   weight = LS.LID_WEIGHTS[2].label, letter_h = 12, text_h = 0.6}))
+    T.eq(#e, 0, table.concat(e, " | "))
+    T.eq(cfg.text, "Screws M3"); T.eq(cfg.font, "Impact"); T.eq(cfg.bold, true)
+    T.eq(cfg.letter_h, 12); T.eq(cfg.text_h, 0.6)
+end)
+
+T.test("lid text: missing font and weight mean entry 1", function()
+    local cfg = V.lid(lid_opts({text = "A", font = NIL, weight = NIL}))
+    T.eq(cfg.font, "Arial"); T.eq(cfg.bold, false)
+end)
+
+T.test("lid text: height limits", function()
+    T.eq(#select(2, V.lid(lid_opts({text = "A", letter_h = 3, text_h = 0.2}))), 0)
+    T.eq(#select(2, V.lid(lid_opts({text = "A", letter_h = 40, text_h = 5}))), 0)
+    lid_rejects({text = "A", letter_h = 2.9}, "Letter height must be from 3 to 40 mm")
+    lid_rejects({text = "A", letter_h = 0 / 0}, "Letter height must be from 3 to 40 mm")
+    lid_rejects({text = "A", text_h = 5.1}, "Text height must be from 0.2 to 5 mm")
+end)
+
+T.test("lid text: stale dropdown values are rejected", function()
+    lid_rejects({text = "A", font = "Font: Helvetica"}, "Unknown font choice")
+    lid_rejects({text = "A", weight = "Italic"}, "Unknown weight choice")
+end)
+
+T.test("lid text: hollow with grid is rejected, hollow without grid accepted", function()
+    lid_rejects({text = "A", bottom = BOTTOMS[2].label}, "Text needs a filled lid or a hollow lid without grid")
+    local _, e = V.lid(lid_opts({text = "A", bottom = BOTTOMS[2].label, grid = GRIDS[2].label}))
+    T.eq(#e, 0, table.concat(e, " | "))
 end)

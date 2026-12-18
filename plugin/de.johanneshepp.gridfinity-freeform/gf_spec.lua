@@ -46,6 +46,21 @@ S.LID_GRIDS = {
     {id = "grid", label = "With grid: one foot per cell"},
     {id = "whole", label = "Without grid: one foot for the whole lid"},
 }
+-- Lid text. Fonts are family names api.get_font finds on macOS and Windows; lid.lua repeats the labels.
+S.LID_FONTS = {}
+for _, f in ipairs({"Arial", "Arial Black", "Times New Roman", "Courier New", "Georgia", "Verdana",
+                    "Trebuchet MS", "Impact", "Comic Sans MS", "Tahoma"}) do
+    S.LID_FONTS[#S.LID_FONTS + 1] = {id = f, label = "Font: " .. f}
+end
+S.LID_WEIGHTS = {
+    {id = "regular", label = "Regular text"},
+    {id = "bold", label = "Bold text (thickened)"},
+}
+S.LETTER_H_MIN, S.LETTER_H_MAX = 3, 40   -- capital letter height
+S.TEXT_H_MIN, S.TEXT_H_MAX = 0.2, 5      -- how far the text stands up
+S.TEXT_MARGIN = 3                        -- filled lid: text stays this far inside the outline
+S.BOLD_R = 0.015                         -- bold copies sit this fraction of the letter height around it
+S.TEXT_REF_LINE_H = 10                   -- line_height at which the font's "H" is measured
 
 function S.tstr(t) return string.format("%.1f", t) end
 function S.is_standard(G) return math.abs(G - S.STANDARD_GRID) < 1e-9 end

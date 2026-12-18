@@ -17,6 +17,15 @@ local function whole(v, lo, hi, label, errors)
     return math.tointeger(v)
 end
 
+-- A number from lo to hi (mm), or nil (plus an error).
+local function ranged(v, lo, hi, label, errors)
+    if type(v) ~= "number" or v ~= v or v < lo - 1e-9 or v > hi + 1e-9 then
+        add(errors, "%s must be from %g to %g mm", label, lo, hi)
+        return nil
+    end
+    return v
+end
+
 local function checked_name(v, default, errors)
     local name = type(v) == "string" and trim(v) or ""
     if name == "" then name = default end
@@ -156,6 +165,17 @@ function M.lid(opts)
     cfg.grid = choice(opts.grid, S.LID_GRIDS, "grid", e) ~= "whole"
     -- Only a hollow lid uses the wall: the dialog can't hide the field for a filled one.
     if cfg.hollow then cfg.t = checked_wall(opts.wall, S, e) end
+
+    -- Text: empty means none, and then its other fields are not checked.
+    local text = type(opts.text) == "string" and trim(opts.text) or ""
+    if text ~= "" then
+        cfg.text = text
+        cfg.font = choice(opts.font, S.LID_FONTS, "font", e)
+        cfg.bold = choice(opts.weight, S.LID_WEIGHTS, "weight", e) == "bold"
+        cfg.letter_h = ranged(opts.letter_h, S.LETTER_H_MIN, S.LETTER_H_MAX, "Letter height", e)
+        cfg.text_h = ranged(opts.text_h, S.TEXT_H_MIN, S.TEXT_H_MAX, "Text height", e)
+        if cfg.hollow and cfg.grid then add(e, "Text needs a filled lid or a hollow lid without grid") end
+    end
     return cfg, e
 end
 
