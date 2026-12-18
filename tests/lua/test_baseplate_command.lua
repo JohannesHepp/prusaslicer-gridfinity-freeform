@@ -5,7 +5,7 @@ local text_width = require("label_width").text_width
 
 local function load_file(file, api)
     local env = setmetatable({api = api, VolumeType = fake.VolumeType}, {__index = _G})
-    assert(loadfile("plugin/de.johanneshepp.ultimate-gridfinity/" .. file, "t", env))()
+    assert(loadfile("plugin/de.johanneshepp.gridfinity-freeform/" .. file, "t", env))()
     return env
 end
 
@@ -20,9 +20,9 @@ end
 
 T.test("baseplate command: dialog fields, types and defaults", function()
     local info = load_command(fake.new()).info
-    T.eq(info.id, "de.johanneshepp.ultimate-gridfinity.baseplate")
+    T.eq(info.id, "de.johanneshepp.gridfinity-freeform.baseplate")
     T.eq(info.type, "project.plugin")
-    T.eq(info.title, "Gridfinity Baseplate"); T.eq(info.menu, "Ultimate Gridfinity/Baseplate")
+    T.eq(info.title, "Gridfinity Baseplate"); T.eq(info.menu, "Gridfinity Freeform/Baseplate")
     local want = {
         {"name", "Name", "string", "Gridfinity baseplate"}, {"grid_size", "Grid size (mm)", "float", 42.0},
         {"x_units", "Width (grid units)", "int", 2}, {"y_units", "Depth (grid units)", "int", 2},

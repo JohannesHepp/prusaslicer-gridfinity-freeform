@@ -1,10 +1,10 @@
--- Ultimate Gridfinity -> Baseplate. Top level holds declarations only: PrusaSlicer evaluates this file
+-- Gridfinity Freeform -> Baseplate. Top level holds declarations only: PrusaSlicer evaluates this file
 -- during its plugin scan without `api` or `require`.
 info = {
-    id = "de.johanneshepp.ultimate-gridfinity.baseplate",
+    id = "de.johanneshepp.gridfinity-freeform.baseplate",
     type = "project.plugin",
     title = "Gridfinity Baseplate",
-    menu = "Ultimate Gridfinity/Baseplate",
+    menu = "Gridfinity Freeform/Baseplate",
     -- The trailing spaces make all labels equally wide so the inputs line up, as explained in box.lua.
     params = {
         {name = "name", label = "Name\u{2003}\u{2003}\u{2003}\u{2003}\u{2003}\u{2003}\u{2009}\u{2009}",

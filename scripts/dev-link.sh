@@ -6,5 +6,5 @@ scripts/build.sh
 DEST="$HOME/Library/Application Support/PrusaSlicer3-dev/lua"
 mkdir -p "$DEST"
 if [ -L "$DEST/com.jhepp.gridfinity-spike" ]; then rm "$DEST/com.jhepp.gridfinity-spike"; fi
-ln -sfn "$PWD/plugin/de.johanneshepp.ultimate-gridfinity" "$DEST/de.johanneshepp.ultimate-gridfinity"
-echo "linked $DEST/de.johanneshepp.ultimate-gridfinity"
+ln -sfn "$PWD/plugin/de.johanneshepp.gridfinity-freeform" "$DEST/de.johanneshepp.gridfinity-freeform"
+echo "linked $DEST/de.johanneshepp.gridfinity-freeform"

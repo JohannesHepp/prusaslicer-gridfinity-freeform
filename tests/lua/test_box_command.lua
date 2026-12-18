@@ -5,7 +5,7 @@ local text_width = require("label_width").text_width
 
 local function load_command(api)
     local env = setmetatable({api = api, VolumeType = fake.VolumeType}, {__index = _G})
-    local chunk = assert(loadfile("plugin/de.johanneshepp.ultimate-gridfinity/box.lua", "t", env))
+    local chunk = assert(loadfile("plugin/de.johanneshepp.gridfinity-freeform/box.lua", "t", env))
     chunk()
     return env
 end

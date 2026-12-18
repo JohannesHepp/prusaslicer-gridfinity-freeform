@@ -1,5 +1,5 @@
 -- Run from the repo root: lua tests/lua/run.lua
-package.path = "plugin/de.johanneshepp.ultimate-gridfinity/?.lua;tests/lua/?.lua;" .. package.path
+package.path = "plugin/de.johanneshepp.gridfinity-freeform/?.lua;tests/lua/?.lua;" .. package.path
 local T = require("t")
 local suites = {
     "test_tile",

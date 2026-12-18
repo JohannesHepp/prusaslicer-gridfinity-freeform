@@ -1,10 +1,10 @@
--- Ultimate Gridfinity -> Box. Top level holds declarations only: PrusaSlicer evaluates this file during
+-- Gridfinity Freeform -> Box. Top level holds declarations only: PrusaSlicer evaluates this file during
 -- its plugin scan without `api` or `require`.
 info = {
-    id = "de.johanneshepp.ultimate-gridfinity.box",
+    id = "de.johanneshepp.gridfinity-freeform.box",
     type = "project.plugin",
     title = "Gridfinity Box",
-    menu = "Ultimate Gridfinity/Box",
+    menu = "Gridfinity Freeform/Box",
     -- PrusaSlicer gives each input the row width its label leaves over, and has no layout options. The
     -- trailing spaces (em 2003, en 2002, thin 2009, hair 200A) make all labels equally wide in its UI
     -- font so the inputs line up. Changing a label means re-padding it (see test_box_command.lua).

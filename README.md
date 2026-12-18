@@ -1,7 +1,7 @@
-# Ultimate Gridfinity Generator
+# Gridfinity Freeform
 
 A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins and baseplates right on the plate via
-**Plugins → Ultimate Gridfinity**.
+**Plugins → Gridfinity Freeform**.
 
 ## Box
 
