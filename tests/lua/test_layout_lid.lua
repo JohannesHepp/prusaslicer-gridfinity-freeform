@@ -116,3 +116,35 @@ T.test("lid layout: smallest whole foot builds", function()
     local parts = build({G = 20.0, x = 1, y = 1, hollow = true, grid = false})
     T.eq(count(parts, with_file("shell_t1.5_corner.stl")), 4)
 end)
+
+-- Text ----------------------------------------------------------------------------------------------
+
+local function text_part(parts) local p = parts[#parts]; return p.shape == "text" and p or nil end
+local TEXT = {text = "Screws", font = "Arial", bold = false, letter_h = 8, text_h = 1}
+local function with_text(over)
+    local c = {}
+    for k, v in pairs(TEXT) do c[k] = v end
+    for k, v in pairs(over or {}) do c[k] = v end
+    return c
+end
+
+T.test("lid layout: no text part without text", function()
+    T.eq(count(build(), function(p) return p.shape == "text" end), 0)
+end)
+
+T.test("lid layout: text on a filled lid", function()
+    local parts = build(with_text({x = 2, y = 1}))   -- W = 83.5, D = 41.5
+    local p = text_part(parts); T.truthy(p, "text part must be last")
+    T.eq(p.role, "solid"); T.eq(p.text, "Screws"); T.eq(p.font, "Arial"); T.eq(p.bold, false)
+    T.eq(p.letter_h, 8); T.eq(p.depth, 1); T.near(p.z, 7)
+    T.near(p.center[1], 41.75); T.near(p.center[2], 20.75)
+    T.near(p.fit[1], 3); T.near(p.fit[2], 3); T.near(p.fit[3], 80.5); T.near(p.fit[4], 38.5)
+    same({table.unpack(parts, 1, #parts - 1)}, build({x = 2, y = 1}), "other parts")
+end)
+
+T.test("lid layout: text on a hollow lid without grid, 36 mm", function()
+    local p = text_part(build(with_text({G = 36.0, x = 1, y = 1, hollow = true, t = 1.5, grid = false})))
+    T.truthy(p, "text part must be last")
+    T.near(p.z, 1.5); T.near(p.center[1], 17.75)
+    T.near(p.fit[1], 5.2); T.near(p.fit[3], 35.5 - 5.2)
+end)
