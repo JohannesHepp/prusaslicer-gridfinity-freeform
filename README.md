@@ -3,6 +3,8 @@
 A PrusaSlicer 3 plugin (tested with 3.0.0-alpha15) that generates Gridfinity bins, lids and baseplates right on the plate via
 **Plugins → Gridfinity Freeform**.
 
+<a href="https://buymeacoffee.com/johanneshepp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
+
 ## Box
 
 - **Any grid size**: the standard 42 mm or anything from 20 to 100 mm (e.g. 36 × 36).
