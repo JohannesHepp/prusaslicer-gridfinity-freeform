@@ -3,7 +3,7 @@
 	"name": "Gridfinity Freeform",
 	"license": "MIT",
 	"min_slicer_version": "3.0.0-alpha15",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"author": "6f4cd176-2eaa-4020-b960-9401ed3798b6",
 	"description": "Gridfinity bins, lids and baseplates for any grid size, with custom total sizes for drawers",
 	"web": "https://johanneshepp.de",
