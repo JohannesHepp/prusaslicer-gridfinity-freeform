@@ -1,5 +1,6 @@
 spike/
 plugin/*/assets/
+plugin/*/*.stl
 __pycache__/
 *.pem.private
 *-private.pem

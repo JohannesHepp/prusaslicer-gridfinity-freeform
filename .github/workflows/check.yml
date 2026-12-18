@@ -33,3 +33,5 @@ jobs:
           check-version: 'false'
       - name: Bundle contents
         run: unzip -l "${{ steps.bundle.outputs.bundle }}" | tail -5
+      - name: PrusaSlicer would install the bundle
+        run: python3 scripts/check_bundle.py "${{ steps.bundle.outputs.bundle }}"

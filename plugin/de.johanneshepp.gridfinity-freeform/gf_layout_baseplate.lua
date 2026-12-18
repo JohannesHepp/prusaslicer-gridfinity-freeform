@@ -3,7 +3,7 @@
 -- fixed-length runs; crossing ridges form the open cells.
 local M = {}
 
-local RIDGE_RUN, EDGE_RUN = "assets/plate_ridge_run%g.stl", "assets/plate_run%g.stl"
+local RIDGE_RUN, EDGE_RUN = "plate_ridge_run%g.stl", "plate_run%g.stl"
 
 function M.build(cfg)
     local S = require("gf_spec")
@@ -60,11 +60,11 @@ function M.build(cfg)
     for _, c in ipairs({SW, SE, NE, NW}) do
         local at = {c.x + c.ix * R, c.y + c.iy * R, 0}
         if plain(c) then
-            add{shape = "stl", file = "assets/plate_corner.stl", at = at, rot = c.rot}
+            add{shape = "stl", file = "plate_corner.stl", at = at, rot = c.rot}
         elseif padding then
-            add{shape = "stl", file = "assets/plate_inner_corner.stl", rot = c.rot,
+            add{shape = "stl", file = "plate_inner_corner.stl", rot = c.rot,
                 at = {at[1] + c.ix * c.rx, at[2] + c.iy * c.ry, 0}}
-            add{shape = "stl", file = "assets/plate_trim_corner.stl", at = at, rot = c.rot, role = "negative"}
+            add{shape = "stl", file = "plate_trim_corner.stl", at = at, rot = c.rot, role = "negative"}
         end
     end
 

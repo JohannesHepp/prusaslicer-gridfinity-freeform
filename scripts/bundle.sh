@@ -3,6 +3,5 @@
 set -eu
 cd "$(dirname "$0")/.."
 BUNDLE=plugin/de.johanneshepp.gridfinity-freeform
-rm -rf "$BUNDLE/assets"
 scripts/build.sh
 cp LICENSE "$BUNDLE/LICENSE.txt"

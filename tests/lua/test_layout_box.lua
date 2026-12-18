@@ -13,12 +13,12 @@ local function count(parts, pred)
     return n
 end
 
-local function with_file(name) return function(p) return p.file == "assets/" .. name end end
+local function with_file(name) return function(p) return p.file == name end end
 
 T.test("layout: solid 1x1x3 on the standard grid", function()
     local parts = L.build(cfg())
     T.eq(#parts, 31)
-    T.eq(parts[1].file, "assets/foot_solid.stl"); T.eq(parts[1].rot, 0)
+    T.eq(parts[1].file, "foot_solid.stl"); T.eq(parts[1].rot, 0)
     T.near(parts[1].at[1], 20.75); T.near(parts[1].at[2], 20.75)
     T.eq(count(parts, with_file("tube_t1.5_h7.stl")), 8)
     T.eq(count(parts, with_file("lip_std_run32.stl")), 4)
@@ -38,7 +38,7 @@ end)
 T.test("layout: lip pieces sit on the wall top with correct rotations", function()
     local rots = {}
     for _, p in ipairs(L.build(cfg())) do
-        if p.file == "assets/lip_std_run32.stl" then
+        if p.file == "lip_std_run32.stl" then
             T.near(p.at[3], 21.0)
             rots[p.rot] = p.at
         end
@@ -89,7 +89,7 @@ T.test("layout: hollow 2x2x3 on a 36 mm grid has strips, fillers and shells", fu
     end), 2)
     T.eq(count(parts, function(p) return p.role == "negative" end), 8)
     for _, p in ipairs(parts) do
-        if p.file == "assets/frame_corner_t1.5.stl" then
+        if p.file == "frame_corner_t1.5.stl" then
             T.truthy(not (math.abs(p.at[1] - 3.75) < 1e-9 and math.abs(p.at[2] - 3.75) < 1e-9),
                 "no filler at a bin corner")
         end
@@ -150,7 +150,7 @@ T.test("layout: very short solid wall uses one underhanging corner tube", functi
     T.eq(count(parts, function(p) return p.file and p.file:find("tube_", 1, true) end), 4)
     for _, p in ipairs(parts) do
         if p.file and p.file:find("tube_", 1, true) then
-            T.eq(p.file, "assets/tube_t1.5_h2.25.stl")
+            T.eq(p.file, "tube_t1.5_h2.25.stl")
             T.near(p.at[3], 5.75)
         end
         if p.shape == "cube" and p.size[3] > 0.5 and p.size[3] < 3 and p.at[3] > 6 then
