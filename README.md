@@ -8,7 +8,7 @@
 [![Lua 5.4](https://img.shields.io/badge/Lua-5.4-000080?logo=lua&logoColor=white)](https://www.lua.org/manual/5.4/)
 
 Made by [Johannes Hepp](https://johanneshepp.de) · more models on
-[Printables](https://www.printables.com/@Johannes_8189)
+[Printables](https://www.printables.com/@johanneshepp)
 
 <a href="https://buymeacoffee.com/johanneshepp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
 
